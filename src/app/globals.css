@@ -206,12 +206,76 @@ p {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+/*
+ * Motion inventory. Transform and opacity only, 240 ms or less, all switched off under reduced motion.
+ *  - .pressable             press scale 0.98                         buttons and cards
+ *  - .animate-drawer-in     240 ms slide from the right              header drawer
+ *  - .animate-sheet-up      220 ms slide from the bottom             MobileSheet
+ *  - .skeleton              1.4 s shimmer (looping placeholder)      loading states
+ *  - .animate-fade-in       180 ms fade and 4 px rise                content replacing a skeleton
+ *  - .animate-lift-in       200 ms drop-in from 8 px above           results sticky bar
+ *  - .animate-check         220 ms stroke draw                       stepper ticks on completed steps
+ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes liftIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawCheck {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s ease-out both;
+}
+
+.animate-lift-in {
+  animation: liftIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-check path,
+.animate-check polyline {
+  stroke-dasharray: 24;
+  animation: drawCheck 0.22s ease-out 0.05s both;
+}
+
+/* One stroke weight for every lucide icon (they ship at 2). */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-sheet-up,
   .animate-drawer-in,
+  .animate-fade-in,
+  .animate-lift-in,
+  .animate-check path,
+  .animate-check polyline,
   .skeleton {
     animation: none;
   }

@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CreditCard,
   Loader2,
+  MessageCircle,
   Lock,
   Plane,
   ShieldCheck,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/confirmation";
 import { MANZO_API, MANZO_CONTACT } from "@/lib/manzo-data";
 import {
+  buildWhatsAppHref,
   formatCurrency,
   formatDurationMinutes,
   formatShortDate,
@@ -453,7 +455,23 @@ function OverviewPaymentContent() {
       ) : (
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
       )}
-      <span>{statusMessage}</span>
+      <span>
+        {statusMessage}
+        {statusType === "error" && (
+          <a
+            href={buildWhatsAppHref(
+              MANZO_CONTACT.whatsappHref,
+              "Hello Manzo, I had a problem paying for my flight booking online. Can you help?",
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 flex min-h-[44px] items-center gap-1.5 font-semibold text-red-800 underline underline-offset-2"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            Get help on WhatsApp
+          </a>
+        )}
+      </span>
     </div>
   );
 

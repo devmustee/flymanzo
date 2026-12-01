@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
+  ExternalLink,
   MapPin,
   MessageCircle,
   Phone,
@@ -51,9 +52,17 @@ export default function AboutPage() {
                   <MapPin className="h-4 w-4" />
                   <span>Rooted in Abuja</span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-white">
-                  {MANZO_CONTACT.addressShort}
-                </p>
+                <p className="mt-2 text-sm font-semibold text-white">{MANZO_CONTACT.address}</p>
+                <p className="mt-1 text-xs text-slate-300">{MANZO_CONTACT.addressNote}</p>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MANZO_CONTACT.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-manzo-gold hover:text-white"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
                 <blockquote className="mt-5 border-t border-white/15 pt-5 text-lg font-bold text-manzo-gold">
                   &ldquo;One team. Every journey.&rdquo;
                 </blockquote>

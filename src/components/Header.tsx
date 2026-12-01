@@ -143,7 +143,12 @@ export function Header() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-6 lg:px-8">
           <p className="flex min-w-0 items-center gap-2 font-medium text-slate-200">
             <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-            <span className="truncate">{MANZO_CONTACT.statusNotice}</span>
+            <span className="truncate">
+              {/* The Hotels and Rides pages explain their own status, so the bar only says what's open there. */}
+              {pathname === "/hotels" || pathname === "/rides"
+                ? MANZO_CONTACT.statusNotice.split("!")[0] + "!"
+                : MANZO_CONTACT.statusNotice}
+            </span>
           </p>
           <div className="hidden shrink-0 items-center gap-4 text-slate-300 md:flex">
             <a
@@ -281,7 +286,7 @@ export function Header() {
             type="button"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 h-full w-full bg-slate-950/55 backdrop-blur-[2px]"
+            className="absolute inset-0 h-full w-full bg-manzo-navy/40"
           />
           <div className="animate-drawer-in absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-white shadow-overlay pt-safe">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-4">

@@ -285,7 +285,7 @@ export function MobileSheet({ open, onClose, title, children, snapPoints, footer
   return createPortal(
     <div
       ref={backdropRef}
-      className="fixed inset-0 z-[70] flex items-end justify-center overscroll-contain bg-slate-950/55 backdrop-blur-[2px] md:items-center md:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center overscroll-contain bg-manzo-navy/40 md:items-center md:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCloseRef.current();
       }}

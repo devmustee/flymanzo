@@ -362,6 +362,17 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 
 **Acceptance:** no two service pages share the same first screen, and no photo shows the wrong service.
 
+**Status: done** (branch `design-r2/phase-4`).
+- `src/components/ServiceHero.tsx` has three variants:
+  - `panel`: an icon card listing what the team arranges, taken from existing page copy. Used on Hotels and Tours. It takes a photo once a correct one exists.
+  - `facts`: a white numbered card of the existing document rules. Used on Visa.
+  - `action`: WhatsApp and Call buttons in the hero, with the city-road photo (img2). Used on Rides.
+- Plane photos removed from Hotels, Tours and Rides. No new numbers were added: "190+ countries" and "Abuja and Lagos" were left out because they're unconfirmed.
+- `ServiceNotice` replaces the amber alert box on Hotels and Rides. On those two pages the status bar shows only "Flight bookings are open!".
+- The About card shows the full address, "Visits are by appointment" and an "Open in Google Maps" link. There are no opening hours, because the owner hasn't supplied them.
+- Sweep at 320 px on Hotels, Rides, Visa, Tours and About: 0 overflow and 0 targets under 44 px. tsc, lint, check:colors and build all pass.
+- Still owed by the owner: the 5 service photos and 6 destination photos.
+
 ### Phase 5: Brand finish & motion · ~1.5 days
 
 - **Vector logo (V5).**
@@ -379,6 +390,23 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 - **Empty and edge states.** Write proper copy for: no results, offline, session expired (T4), the price-change notice and payment failed. Each gets an icon, one sentence and one primary action.
 
 **Acceptance:** the logo is crisp at 3× DPR; the motion inventory is documented in `globals.css`; every edge state has a design.
+
+**Status: done except the logo** (uncommitted, in the same working tree as Phase 4).
+- **Logo: blocked.** This needs the owner's original vector file. The PNG logo and the white footer plate stay until then.
+  - The unused raster-in-SVG files `public/Manzo.svg` and `public/Man-Manzo.svg` (545 KB each) are deleted.
+- **Icons.** All lucide icons now draw at stroke 1.75 through one `svg.lucide` rule in `globals.css`.
+- **Motion.** The inventory is documented at the top of the motion block in `globals.css`. Every animation is transform or opacity only, 240 ms or less, and switched off under reduced motion.
+  - Added: `animate-fade-in` on the results list and every state card, `animate-lift-in` on the results sticky bar, and `animate-check` (a stroke draw) on completed stepper ticks.
+  - Price count-up skipped: animating a fare risks showing a number that was never quoted.
+- **Scrims.** The sheet and drawer backdrops are now `manzo-navy/40` with no blur.
+- **Drawer.** The active state (blue left bar, ink colour) and the bottom "Search Flights" CTA were already in place, so nothing changed.
+- **Edge states.** A new `StateCard` (icon tile, title, one sentence, primary plus an optional secondary action) is now used for:
+  - results errors, offline, no flights and filtered-out;
+  - the `/offline` page;
+  - `BookingSessionMissing` (session expired).
+
+  The payment-failed status now carries a "Get help on WhatsApp" link. The price-change notice was already designed and is unchanged.
+- **Checks.** 320 px sweep (production build) on the results empty state, `/offline` and the session-ended checkout: 0 overflow and 0 targets under 44 px. tsc, lint, check:colors and build all pass.
 
 ### Phase 6: Guard rails & real-world verification · ~1 day
 

@@ -28,7 +28,7 @@ export function BookingStepper({ currentStep }: { currentStep: 1 | 2 | 3 }) {
                     : "bg-slate-200 text-slate-600"
                 }`}
               >
-                {isCompleted ? <Check className="h-4 w-4" /> : step.id}
+                {isCompleted ? <Check className="animate-check h-4 w-4" /> : step.id}
               </span>
               {/* On phones only the active step shows its label, keeping the stepper on one row */}
               <span

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CheckCircle2, Compass, MessageCircle, Phone, Users } from "lucide-react";
 import { GROUP_CHARTER_LIST, MANZO_CONTACT } from "@/lib/manzo-data";
 import { ButtonAnchor, ButtonLink } from "@/components/ui";
+import { ServiceHero } from "@/components/ServiceHero";
 
 export const metadata: Metadata = {
   title: "Tours, Experiences & Group Charter Travel",
@@ -12,39 +12,18 @@ export const metadata: Metadata = {
 
 export default function ToursPage() {
   return (
-    <div className="bg-surface-page pb-20">
-      <section className="hero-surface py-10 text-white sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-manzo-gold">
-                <Compass className="h-3.5 w-3.5" />
-                Tours &amp; Group Travel
-              </span>
-              <h1 className="mt-4 text-h1 font-extrabold tracking-tight">
-                Curated experiences &amp; end‑to‑end group logistics.
-              </h1>
-              <p className="mt-3 text-body text-slate-300">
-                From short escapes and custom itineraries to private charters and 500-person
-                delegations — handled by one dedicated team.
-              </p>
-            </div>
-            <div className="relative h-40 overflow-hidden rounded-2xl ring-1 ring-white/10 sm:h-56 lg:col-span-5">
-              <Image
-                src="/media/img3.jpg"
-                alt="Tours and charters with Fly Manzo"
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="bg-surface-page pb-16 sm:pb-20">
+      <ServiceHero
+        variant="panel"
+        icon={Compass}
+        eyebrow="Tours & Group Travel"
+        title={<>Curated experiences &amp; end‑to‑end group logistics.</>}
+        lead="From short escapes and custom itineraries to private charters and 500-person delegations — handled by one dedicated team."
+        listHeading="One team, from brief to boarding"
+        items={["Short escapes and custom itineraries", "Private charters and delegations", "One dedicated contact from the first call to final boarding"]}
+      />
 
-      <div id="group-charter" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div id="group-charter" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8 lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-manzo-blue-ink">

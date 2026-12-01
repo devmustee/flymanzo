@@ -19,6 +19,7 @@ import {
   Plane,
   RefreshCw,
   SlidersHorizontal,
+  WifiOff,
   X,
 } from "lucide-react";
 import { BookingStepper } from "@/components/BookingStepper";
@@ -52,6 +53,7 @@ import type {
   TripType,
 } from "@/types/flight";
 import { buttonClass } from "@/components/ui";
+import { StateCard } from "@/components/StateCard";
 
 type SortKey = "best" | "cheapest" | "quickest";
 
@@ -583,7 +585,7 @@ function ResultsContent() {
         {/* Compact sticky summary (mobile/tablet, appears after scrolling past the full card) */}
         {summaryOutOfView && (
           <div className="fixed inset-x-0 top-[var(--header-h,93px)] z-30 translate-y-[calc(var(--header-offset,0px)*-1)] border-b transition-transform duration-200 ease-out motion-reduce:transition-none border-slate-200 bg-white/95 shadow-card backdrop-blur-md lg:hidden">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">{phoneBar}</div>
+            <div className="animate-lift-in mx-auto max-w-7xl px-4 sm:px-6">{phoneBar}</div>
           </div>
         )}
 
@@ -821,60 +823,55 @@ function ResultsContent() {
 
             {/* Error State */}
             {!loading && error && (
-              <div
+              <StateCard
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-white p-5 text-center shadow-card sm:p-8"
-              >
-                <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
-                <h3 className="mt-3 text-lg font-bold text-slate-900">
-                  {isOffline
-                    ? "You're offline"
-                    : "We couldn't load live flight offers"}
-                </h3>
-                <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                  {isOffline
+                icon={isOffline ? WifiOff : AlertCircle}
+                tone={isOffline ? "warning" : "danger"}
+                headingLevel="h3"
+                title={isOffline ? "You're offline" : "We couldn't load live flight offers"}
+                body={
+                  isOffline
                     ? "Reconnect to the internet and try again. Your search is saved in this page's link."
-                    : friendlyError}
-                </p>
-                <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={triggerRetry}
-                    className={buttonClass({ size: "lg" })}
-                  >
+                    : friendlyError
+                }
+                primary={
+                  <button type="button" onClick={triggerRetry} className={buttonClass({ size: "lg" })}>
                     <RefreshCw className="h-4 w-4" />
                     Try Again
                   </button>
+                }
+                secondary={
                   <a
                     href={whatsappSearchHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary", size: "lg" })}
                   >
-                    <MessageCircle className="h-4 w-4 text-emerald-600" />
+                    <MessageCircle className="h-4 w-4 text-emerald-700" />
                     WhatsApp the travel desk
                   </a>
-                </div>
+                }
+              >
                 {nearbyDates.length > 0 && <NearbyDates dates={nearbyDates} />}
-              </div>
+              </StateCard>
             )}
 
             {/* Empty: the search itself returned nothing */}
             {!loading && !error && offers.length === 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-card sm:p-8">
-                <Plane className="mx-auto h-10 w-10 text-slate-400" />
-                <h3 className="mt-3 text-lg font-bold text-slate-900">
-                  {tripType === "multi-city"
+              <StateCard
+                icon={Plane}
+                headingLevel="h3"
+                title={
+                  tripType === "multi-city"
                     ? "No flights found for this itinerary"
-                    : `No flights found for ${from} → ${to} on ${formatDayLabel(date)}`}
-                </h3>
-                <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                  {nearbyDates.length > 0
+                    : `No flights found for ${from} → ${to} on ${formatDayLabel(date)}`
+                }
+                body={
+                  nearbyDates.length > 0
                     ? "Seats often open up a day or two either side. Try a nearby date, or send us the search and our travel desk will check other routes and negotiated fares."
-                    : "Send us the search and our travel desk will check other routes and negotiated fares."}
-                </p>
-                {nearbyDates.length > 0 && <NearbyDates dates={nearbyDates} />}
-                <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
+                    : "Send us the search and our travel desk will check other routes and negotiated fares."
+                }
+                primary={
                   <a
                     href={whatsappSearchHref}
                     target="_blank"
@@ -884,60 +881,51 @@ function ResultsContent() {
                     <MessageCircle className="h-4 w-4" />
                     WhatsApp the travel desk
                   </a>
+                }
+                secondary={
                   <button
                     type="button"
                     onClick={openModifySearch}
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary", size: "lg" })}
                   >
                     <Pencil className="h-4 w-4" />
                     Change search
                   </button>
-                </div>
-              </div>
+                }
+              >
+                {nearbyDates.length > 0 && <NearbyDates dates={nearbyDates} />}
+              </StateCard>
             )}
 
             {/* Empty: everything was filtered out */}
-            {!loading &&
-              !error &&
-              offers.length > 0 &&
-              filteredAndSorted.length === 0 && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-card sm:p-8">
-                  <SlidersHorizontal className="mx-auto h-10 w-10 text-slate-400" />
-                  <h3 className="mt-3 text-lg font-bold text-slate-900">
-                    No flights match your filters
-                  </h3>
-                  <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-                    {offers.length}{" "}
-                    {offers.length === 1 ? "flight is" : "flights are"} hidden
-                    by{" "}
-                    {activeFilterCount === 1
-                      ? "the filter"
-                      : `${activeFilterCount} filters`}{" "}
-                    you chose.
-                  </p>
-                  <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      className={buttonClass({ size: "lg" })}
-                    >
-                      Show all {offers.length}{" "}
-                      {offers.length === 1 ? "flight" : "flights"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMobileFiltersOpen(true)}
-                      className="pressable inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 lg:hidden"
-                    >
-                      Adjust filters
-                    </button>
-                  </div>
-                </div>
-              )}
+            {!loading && !error && offers.length > 0 && filteredAndSorted.length === 0 && (
+              <StateCard
+                icon={SlidersHorizontal}
+                headingLevel="h3"
+                title="No flights match your filters"
+                body={`${offers.length} ${offers.length === 1 ? "flight is" : "flights are"} hidden by ${
+                  activeFilterCount === 1 ? "the filter" : `${activeFilterCount} filters`
+                } you chose.`}
+                primary={
+                  <button type="button" onClick={resetFilters} className={buttonClass({ size: "lg" })}>
+                    Show all {offers.length} {offers.length === 1 ? "flight" : "flights"}
+                  </button>
+                }
+                secondary={
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    className={`lg:hidden ${buttonClass({ variant: "secondary", size: "lg" })}`}
+                  >
+                    Adjust filters
+                  </button>
+                }
+              />
+            )}
 
             {/* Flight Offer Cards */}
             {!loading && !error && filteredAndSorted.length > 0 && (
-              <div className="space-y-3 sm:space-y-4">
+              <div className="animate-fade-in space-y-3 sm:space-y-4">
                 {filteredAndSorted.map((offer) => (
                   <OfferCard
                     key={offer.id}
