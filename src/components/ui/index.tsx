@@ -154,6 +154,7 @@ export function SectionHeader({
   tone = "light",
   as: Heading = "h2",
   className,
+  leadClassName,
   children,
 }: {
   eyebrow?: React.ReactNode;
@@ -163,6 +164,8 @@ export function SectionHeader({
   tone?: "light" | "dark";
   as?: "h1" | "h2";
   className?: string;
+  /** Extra classes for the lead paragraph (e.g. `hidden sm:block`). */
+  leadClassName?: string;
   /** Actions under the lead (buttons, links). */
   children?: React.ReactNode;
 }) {
@@ -191,7 +194,7 @@ export function SectionHeader({
         {title}
       </Heading>
       {lead && (
-        <p className={cx("mt-3 text-body", dark ? "text-slate-300" : "text-slate-600", centered && "sm:mx-auto")}>
+        <p className={cx("mt-3 text-body", dark ? "text-slate-300" : "text-slate-600", centered && "sm:mx-auto", leadClassName)}>
           {lead}
         </p>
       )}

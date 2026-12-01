@@ -89,7 +89,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-white text-slate-900">
         <CurrencyProvider>
           <Header />
-          <main className="flex-1 pb-16 md:pb-0">{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
           <MobileBottomNav />
           <PwaProvider />

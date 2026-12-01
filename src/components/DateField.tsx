@@ -337,7 +337,7 @@ interface DateTriggerProps {
 function DateTrigger({ id, label, value, expanded, buttonRef, onClick }: DateTriggerProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <label htmlFor={id} className="sr-only md:not-sr-only md:mb-1 md:block md:text-xs md:font-semibold md:uppercase md:tracking-wider md:text-slate-500">
         {label}
       </label>
       <button
@@ -347,19 +347,24 @@ function DateTrigger({ id, label, value, expanded, buttonRef, onClick }: DateTri
         aria-haspopup="dialog"
         aria-expanded={expanded}
         onClick={onClick}
-        className={`pressable flex min-h-[48px] w-full items-center rounded-xl border px-3 py-2.5 text-left transition ${
+        className={`pressable flex min-h-[56px] w-full items-center rounded-xl border px-3 py-2 text-left transition md:min-h-[48px] md:py-2.5 ${
           expanded
             ? "border-manzo-blue bg-white ring-4 ring-manzo-blue/10"
-            : "border-slate-200 bg-slate-50/80 hover:border-slate-300"
+            : "border-slate-300 bg-white hover:border-slate-400 md:border-slate-200 md:bg-slate-50/80"
         }`}
       >
-        <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-manzo-blue-ink" aria-hidden="true" />
-        <span
-          className={`truncate text-base font-semibold tabular-nums md:text-sm ${
-            isValidISO(value) ? "text-slate-900" : "text-slate-400"
-          }`}
-        >
-          {isValidISO(value) ? formatShortDate(value) : "Add date"}
+        <CalendarIcon className="mr-2.5 h-4 w-4 shrink-0 text-manzo-blue-ink md:mr-2" aria-hidden="true" />
+        <span className="min-w-0">
+          <span aria-hidden="true" className="block text-caption font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+            {label}
+          </span>
+          <span
+            className={`block truncate text-base font-semibold tabular-nums md:text-sm ${
+              isValidISO(value) ? "text-slate-900" : "text-slate-400"
+            }`}
+          >
+            {isValidISO(value) ? formatShortDate(value) : "Add date"}
+          </span>
         </span>
       </button>
     </div>
@@ -384,6 +389,8 @@ interface DateFieldProps {
   endId?: string;
   /** Classes for the wrapper (e.g. grid columns). */
   className?: string;
+  /** Extra control shown at the top of the phone sheet (e.g. "Flexible dates"). */
+  sheetExtra?: React.ReactNode;
 }
 
 /**
@@ -402,6 +409,7 @@ export function DateField({
   startId,
   endId,
   className = "",
+  sheetExtra,
 }: DateFieldProps) {
   const [activeField, setActiveField] = useState<ActiveField>("start");
   const [surface, setSurface] = useState<"none" | "sheet" | "popover">("none");
@@ -631,6 +639,7 @@ export function DateField({
       >
         <div className="sticky -top-4 z-10 -mx-5 -mt-4 mb-3 border-b border-slate-100 bg-white px-5 pb-2 pt-3">
           {rangeTabs}
+          {sheetExtra && <div className={rangeTabs ? "mt-2" : undefined}>{sheetExtra}</div>}
           {prompt && (
             <p className="mt-2 text-xs font-semibold text-slate-500" aria-live="polite">
               {prompt}

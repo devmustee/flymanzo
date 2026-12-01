@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ButtonAnchor, ButtonLink, SectionHeader } from "@/components/ui";
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronRight,
   Building2,
   Car,
   Compass,
@@ -19,6 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { FlightSearchWidget } from "@/components/FlightSearchWidget";
+import { ScrollRail } from "@/components/ScrollRail";
 import { IataLogo } from "@/components/BrandLogos";
 import {
   FARE_NEGOTIATION_STEPS,
@@ -39,13 +42,29 @@ const SERVICE_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   "group-travel": Users,
 };
 
+
+function StatusDot({ status }: { status: string }) {
+  const tone =
+    status === "Live"
+      ? { pill: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500", text: "Live" }
+      : status === "Maintenance"
+      ? { pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500", text: "Concierge" }
+      : { pill: "bg-manzo-tint-blue text-manzo-blue-ink", dot: "bg-manzo-blue", text: status };
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${tone.pill}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
+      {tone.text}
+    </span>
+  );
+}
+
 export default function HomePage() {
   const defaultSearchDate = getFutureDateString(7);
 
   return (
-    <div className="bg-white">
+    <div className="bg-surface-page">
       {/* HERO SECTION + FLIGHT SEARCH WIDGET */}
-      <section className="relative overflow-hidden bg-manzo-navy pb-10 pt-5 text-white sm:pb-16 sm:pt-12">
+      <section className="relative overflow-hidden bg-manzo-navy pb-8 pt-4 text-white sm:pb-16 sm:pt-12">
         <div className="absolute inset-0">
           <Image
             src="/media/img4.jpg"
@@ -61,94 +80,63 @@ export default function HomePage() {
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-manzo-gold backdrop-blur-sm sm:gap-2 sm:px-3.5 sm:py-1.5">
+          <div className="mx-auto max-w-3xl sm:text-center">
+            <div className="hidden items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-manzo-gold backdrop-blur-sm sm:inline-flex">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{HERO_COPY.badge}</span>
             </div>
 
-            <h1 className="mt-2.5 text-display font-extrabold tracking-tight text-white sm:mt-4">
+            <h1 className="text-[1.75rem] font-extrabold leading-[1.15] tracking-tight text-white sm:mt-4 sm:text-display">
               {HERO_COPY.headline}
             </h1>
 
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-200 sm:mt-3.5 sm:text-lg">
+            <p className="mx-auto mt-3.5 hidden max-w-xl text-lg text-slate-200 sm:block">
               {HERO_COPY.subtitle}
             </p>
-
-            {/* Concise 1-line mobile proof strip keeps the Search Flights CTA visible in the first viewport */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-200 sm:hidden">
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" />
-                {HERO_COPY.socialProof.rating} ({HERO_COPY.socialProof.reviews})
-              </span>
-              <span aria-hidden="true" className="text-white/35">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
-                500+ Airlines · IATA Certified
-              </span>
-            </div>
-
-            {/* Desktop Verified Trust Badges */}
-            <div className="mt-6 hidden flex-wrap items-center justify-center gap-2.5 sm:flex lg:-mx-24 lg:flex-nowrap">
-              <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-                <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" />
-                <span>
-                  {HERO_COPY.socialProof.rating} · {HERO_COPY.socialProof.reviews}
-                </span>
-              </div>
-              {HERO_COPY.trustBadges.map((b) => (
-                <div
-                  key={b.title}
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-sm"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
-                  <span>
-                    {b.title} — {b.subtitle}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Integrated Mobile-First Flight Booking Widget */}
           <div className="mt-4 sm:mt-8">
             <FlightSearchWidget />
           </div>
 
-          {/* Mobile trust badges tucked neatly under the search widget */}
-          <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 sm:hidden">
+          {/* Trust chips sit under the search, where they reassure at the point of action */}
+          <ul className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:justify-center" aria-label="Why book with Fly Manzo">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+              <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" aria-hidden="true" />
+              {HERO_COPY.socialProof.rating} · {HERO_COPY.socialProof.reviews}
+            </li>
             {HERO_COPY.trustBadges.map((b) => (
-              <div
+              <li
                 key={b.title}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-sm"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-sm"
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
-                <span>
-                  {b.title} — {b.subtitle}
-                </span>
-              </div>
+                <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" aria-hidden="true" />
+                {b.title}
+                <span className="hidden text-slate-300 sm:inline">· {b.subtitle}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* POPULAR ROUTES (AVIATION CORRIDOR CARDS — SNAP RAIL ON MOBILE) */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      {/* POPULAR ROUTES (photo-ready cards; snap rail with a peek on phones) */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex items-end justify-between gap-4">
           <SectionHeader
             eyebrow="Flight Offer Deals"
             title="Competitive fares for your route-specific searches."
             lead="Tap a route below to query live airline availability and current GDS fares."
           />
-          <ButtonLink href="/flights" variant="secondary" className="shrink-0">
-            View All Flight Options
-            <ArrowRight className="h-4 w-4" />
-          </ButtonLink>
+          <Link
+            href="/flights"
+            className="hidden min-h-[44px] shrink-0 items-center gap-1 text-sm font-semibold text-manzo-blue-ink hover:underline sm:inline-flex"
+          >
+            All flight options
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
 
-        <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+        <ScrollRail label="Popular routes" className="mt-5 sm:mt-7">
           {POPULAR_ROUTES.map((route) => {
             const href = `/results?tripType=one-way&from=${route.fromCode}&to=${route.toCode}&date=${defaultSearchDate}&adults=1&children=0&infants=0&class=ECONOMY&flexible=false&currency=NGN`;
             const isIntl = route.category === "International";
@@ -156,12 +144,12 @@ export default function HomePage() {
               <Link
                 key={`${route.fromCode}-${route.toCode}`}
                 href={href}
-                className="group flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition pressable hover:-translate-y-0.5 hover:border-manzo-blue/40 hover:shadow-raised sm:w-auto sm:max-w-none"
+                className="group pressable flex w-full flex-col overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-raised"
               >
                 <div className="hero-surface px-4 py-4 text-white sm:px-5 sm:py-5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         isIntl
                           ? "bg-manzo-amber/20 text-manzo-gold ring-1 ring-manzo-amber/30"
                           : "bg-white/10 text-slate-200 ring-1 ring-white/15"
@@ -169,21 +157,14 @@ export default function HomePage() {
                     >
                       {route.category}
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                      Live GDS
-                    </span>
                   </div>
-
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="font-mono text-2xl font-extrabold tracking-wider text-white sm:text-[1.75rem]">
                         {route.fromCode}
                       </p>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-300">
-                        {route.fromCity}
-                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-300">{route.fromCity}</p>
                     </div>
-
                     <div className="flex flex-1 items-center px-1" aria-hidden="true">
                       <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
                       <div className="relative h-px flex-1 border-t border-dashed border-white/35">
@@ -191,105 +172,106 @@ export default function HomePage() {
                       </div>
                       <span className="h-1.5 w-1.5 rounded-full bg-manzo-gold" />
                     </div>
-
                     <div className="text-right">
                       <p className="font-mono text-2xl font-extrabold tracking-wider text-white sm:text-[1.75rem]">
                         {route.toCode}
                       </p>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-300">
-                        {route.toCity}
-                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-300">{route.toCity}</p>
                     </div>
                   </div>
                 </div>
-
-                <div className="flex flex-1 items-center justify-between gap-3 p-4">
-                  <p className="text-xs leading-relaxed text-slate-600">{route.description}</p>
-                  <span className="shrink-0 rounded-lg bg-manzo-tint-blue px-2.5 py-1.5 text-xs font-semibold text-manzo-blue-ink transition group-hover:bg-manzo-blue group-hover:text-white">
-                    Search →
+                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                  <div>
+                    <h3 className="text-title font-bold text-slate-900">
+                      {route.fromCity} → {route.toCity}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-slate-600">{route.description}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-manzo-blue-ink">
+                    Search fares
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
                 </div>
               </Link>
             );
           })}
-        </div>
+        </ScrollRail>
+
+        <Link
+          href="/flights"
+          className="mt-1 flex min-h-[44px] items-center justify-center gap-1 text-sm font-semibold text-manzo-blue-ink sm:hidden"
+        >
+          All flight options
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </section>
 
-      {/* SERVICES SHOWCASE ("One place for the whole journey.") */}
-      <section className="bg-manzo-tint-slate py-12 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* WHAT WE DO: compact rows on phones, a grid from sm */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-20 lg:px-8">
+        <div className="rounded-3xl bg-white p-5 shadow-card sm:p-8 lg:p-10">
           <SectionHeader
-            align="center"
-            eyebrow="What We Do"
             title="One place for the whole journey."
             lead="Book the pieces you need or hand us the full plan. We keep the moving parts moving."
           />
 
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-5 lg:grid-cols-3">
-            {MANZO_SERVICES.map((service) => (
-              <div
-                key={service.id}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-manzo-blue/30 hover:shadow-raised sm:p-6"
-              >
-                <div>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-manzo-tint-blue text-manzo-blue-ink transition group-hover:bg-manzo-blue group-hover:text-white sm:h-11 sm:w-11">
-                      {(() => {
-                        const Icon = SERVICE_ICONS[service.id] ?? Plane;
-                        return <Icon className="h-5 w-5" />;
-                      })()}
+          <ul className="mt-4 divide-y divide-border-subtle sm:hidden">
+            {MANZO_SERVICES.map((service) => {
+              const Icon = SERVICE_ICONS[service.id] ?? Plane;
+              return (
+                <li key={service.id}>
+                  <Link href={service.href} className="flex min-h-[64px] items-center gap-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-manzo-tint-blue text-manzo-blue-ink">
+                      <Icon className="h-5 w-5" />
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold sm:gap-1.5 sm:px-2.5 sm:py-1 ${
-                        service.status === "Live"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : service.status === "Maintenance"
-                          ? "bg-amber-50 text-amber-800"
-                          : "bg-manzo-tint-blue text-manzo-blue-ink"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          service.status === "Live"
-                            ? "bg-emerald-500"
-                            : service.status === "Maintenance"
-                            ? "bg-amber-500"
-                            : "bg-manzo-blue"
-                        }`}
-                      />
-                      {service.status === "Maintenance" ? "Concierge" : service.status}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-slate-900">{service.title}</span>
+                        <StatusDot status={service.status} />
+                      </span>
+                      <span className="block truncate text-xs text-slate-500">{service.description}</span>
                     </span>
-                  </div>
-                  <h3 className="mt-3 text-base font-bold text-slate-900 sm:mt-4 sm:text-lg">
-                    {service.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:mt-1.5 sm:text-sm">
-                    {service.description}
-                  </p>
-                </div>
-
-                <div className="mt-4 border-t border-slate-100 pt-3 sm:mt-6 sm:pt-4">
-                  <Link
-                    href={service.href}
-                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-manzo-blue-ink transition hover:gap-2 sm:gap-1.5 sm:text-sm sm:hover:gap-2.5"
-                  >
-                    {service.cta}
-                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   </Link>
-                </div>
-              </div>
-            ))}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-8 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+            {MANZO_SERVICES.map((service) => {
+              const Icon = SERVICE_ICONS[service.id] ?? Plane;
+              return (
+                <Link
+                  key={service.id}
+                  href={service.href}
+                  className="group flex flex-col justify-between rounded-2xl border border-border-subtle p-6 transition hover:-translate-y-0.5 hover:border-manzo-blue/30 hover:shadow-raised"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-manzo-tint-blue text-manzo-blue-ink transition group-hover:bg-manzo-blue group-hover:text-white">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <StatusDot status={service.status} />
+                    </div>
+                    <h3 className="mt-4 text-lg font-bold text-slate-900">{service.title}</h3>
+                    <p className="mt-1.5 text-sm text-slate-600">{service.description}</p>
+                  </div>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-manzo-blue-ink">
+                    {service.cta}
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* WHY CHOOSE MANZO */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-20 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-5">
             <SectionHeader
-              eyebrow="Why Choose Us"
               title={<>Dare to live the life you&apos;ve always wanted</>}
               lead={
                 <>
@@ -298,15 +280,12 @@ export default function HomePage() {
                 </>
               }
             />
-
-            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-slate-200 bg-manzo-tint-blue p-4 sm:mt-7">
-              <div className="shrink-0 rounded-xl bg-white p-2 shadow-card">
+            <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-card sm:mt-7">
+              <div className="shrink-0 rounded-xl border border-border-subtle bg-white p-2">
                 <IataLogo className="h-10 w-auto" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  {MANZO_CONTACT.certification}
-                </p>
+                <p className="text-sm font-semibold text-slate-900">{MANZO_CONTACT.certification}</p>
                 <p className="text-xs text-slate-600">
                   One team. Every journey. Rooted in Abuja, serving travelers worldwide.
                 </p>
@@ -314,14 +293,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-7">
+          <ScrollRail label="Why choose Manzo" className="lg:col-span-7" gridClassName="sm:grid sm:grid-cols-2 sm:gap-4">
             {WHY_CHOOSE_MANZO.map((card) => (
               <div
                 key={card.id}
-                className={`group w-[76vw] max-w-[290px] shrink-0 snap-start overflow-hidden rounded-2xl border p-4 shadow-card transition hover:shadow-raised sm:w-auto sm:max-w-none sm:p-5 ${
-                  card.highlight
-                    ? "border-manzo-amber/40 bg-gradient-to-br from-manzo-tint-amber/70 via-white to-white"
-                    : "border-slate-200 bg-white"
+                className={`group w-full overflow-hidden rounded-2xl p-4 shadow-card transition hover:shadow-raised sm:p-5 ${
+                  card.highlight ? "bg-gradient-to-br from-manzo-tint-amber via-white to-white" : "bg-white"
                 }`}
               >
                 <div className="relative mb-3.5 aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100 sm:mb-4">
@@ -329,150 +306,131 @@ export default function HomePage() {
                     src={card.image}
                     alt={card.title}
                     fill
-                    sizes="(max-width: 640px) 76vw, 350px"
+                    sizes="(max-width: 640px) 85vw, 350px"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-slate-900">{card.title}</h3>
-                  {card.highlight && (
-                    <span className="shrink-0 rounded-full bg-manzo-tint-amber px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
-                      Featured
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {card.description}
-                </p>
+                <h3 className="text-base font-bold text-slate-900">{card.title}</h3>
+                <p className="mt-1.5 text-sm text-slate-600">{card.description}</p>
               </div>
             ))}
-          </div>
+          </ScrollRail>
         </div>
       </section>
 
-      {/* HOW IT WORKS ("Book your way. We will meet you there.") */}
-      <section className="bg-manzo-navy py-12 text-white sm:py-20">
+      {/* TWO WAYS TO BOOK: the single navy band (was "How it works" + "Fare negotiation") */}
+      <section className="bg-manzo-navy py-10 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             align="center"
             tone="dark"
-            eyebrow="How It Works"
+            eyebrow="Two ways to book"
             title="Book your way. We will meet you there."
             lead="Some people love a search box. Some people want a human. We built Manzo for both."
+            leadClassName="hidden sm:block"
           />
 
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Online */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:p-6">
-              <div>
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-manzo-blue text-white">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 lg:grid-cols-2 lg:gap-6">
+            <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-8">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-manzo-blue text-white">
                   <Globe2 className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 text-xl font-bold">Online, on your time</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  Search, compare and book in minutes. Secure payment, instant confirmation and
-                  your itinerary in one place, whenever it suits you.
-                </p>
-                <p className="mt-3 text-xs font-semibold text-manzo-gold">
-                  Flights, hotels and more
-                </p>
+                </span>
+                <h3 className="text-xl font-bold">Online, on your time</h3>
               </div>
-              <div className="mt-6">
-                <ButtonLink href="/#flight-search" className="w-full sm:w-auto">
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Search, compare and book in minutes. Secure payment, instant confirmation and your
+                itinerary in one place, whenever it suits you.
+              </p>
+              <div className="mt-auto pt-6">
+                <ButtonLink href="/#flight-search" size="lg" fullWidth>
                   Start searching
                   <ArrowRight className="h-4 w-4" />
                 </ButtonLink>
               </div>
             </div>
 
-            {/* Call or WhatsApp */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm sm:p-6">
-              <div>
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-manzo-amber text-slate-950">
+            <div className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-8">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-manzo-amber text-slate-950">
                   <Headphones className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 text-xl font-bold">Call or WhatsApp</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  Tell us where you are going and what matters most. We will do the searching,
-                  compare the options and talk you through the best fit. Booking a flight should
-                  not feel like a second job.
-                </p>
-                <p className="mt-3 text-xs font-semibold text-manzo-gold">
-                  Manual booking is easy, and sometimes it is the better deal.
-                </p>
-              </div>
-              <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap">
-                <ButtonLink href="/contact" variant="inverse">
-                  Talk to a travel expert
-                </ButtonLink>
-                <ButtonAnchor href={MANZO_CONTACT.whatsappHref} variant="whatsapp">
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                </ButtonAnchor>
-              </div>
-            </div>
-          </div>
-
-          {/* Fare Negotiation Banner */}
-          <div className="mt-8 rounded-2xl border border-white/10 bg-gradient-to-r from-manzo-blue/20 via-white/5 to-manzo-amber/15 p-5 sm:mt-10 sm:p-8">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5">
-                <span className="text-xs font-semibold uppercase tracking-widest text-manzo-gold">
-                  Let&apos;s Talk Numbers
                 </span>
-                <h3 className="mt-2 text-2xl font-extrabold">
-                  The price you see is a starting point.
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                  Not every trip fits a fixed fare. If the price on the website does not work for
-                  you, call us. We will look at flexible dates, alternate routes, carriers and
-                  group rates with you, then tell you honestly what is possible.
-                </p>
-                <div className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap">
-                  <ButtonAnchor href={MANZO_CONTACT.phoneHref} variant="inverse">
-                    <Phone className="h-4 w-4" />
-                    Call {MANZO_CONTACT.phoneDisplay}
-                  </ButtonAnchor>
-                  <ButtonAnchor href={MANZO_CONTACT.whatsappHref} variant="inverse-outline">
-                    Chat instead
-                  </ButtonAnchor>
-                </div>
+                <h3 className="text-xl font-bold">Call or WhatsApp</h3>
               </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
-                {FARE_NEGOTIATION_STEPS.map((s) => (
-                  <div
-                    key={s.step}
-                    className="rounded-2xl border border-white/10 bg-manzo-navy/70 p-4"
-                  >
-                    <span className="text-xs font-semibold text-manzo-gold">
-                      STEP {s.step}
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                The price you see is a starting point. If it does not work for you, call us. We will
+                look at flexible dates, alternate routes, carriers and group rates with you, then tell
+                you honestly what is possible.
+              </p>
+              <details className="group mt-3 sm:hidden">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-manzo-gold [&::-webkit-details-marker]:hidden">
+                  How it works
+                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ol className="mt-1 space-y-2.5 pb-1">
+                  {FARE_NEGOTIATION_STEPS.map((s, i) => (
+                    <li key={s.step} className="flex gap-3 text-sm">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-manzo-gold tabular-nums">
+                        {i + 1}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-white">{s.title}.</span>{" "}
+                        <span className="text-slate-300">{s.description}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <div className="hidden sm:block">
+              <ol className="mt-4 space-y-2.5">
+                {FARE_NEGOTIATION_STEPS.map((s, i) => (
+                  <li key={s.step} className="flex gap-3 text-sm">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-manzo-gold tabular-nums">
+                      {i + 1}
                     </span>
-                    <h4 className="mt-1.5 text-sm font-bold text-white">{s.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      {s.description}
-                    </p>
-                  </div>
+                    <span>
+                      <span className="font-semibold text-white">{s.title}.</span>{" "}
+                      <span className="text-slate-300">{s.description}</span>
+                    </span>
+                  </li>
                 ))}
+              </ol>
+              </div>
+              <div className="mt-auto pt-6">
+                <ButtonAnchor href={MANZO_CONTACT.phoneHref} variant="inverse" size="lg" fullWidth>
+                  <Phone className="h-4 w-4" />
+                  Call {MANZO_CONTACT.phoneDisplay}
+                </ButtonAnchor>
+                <a
+                  href={MANZO_CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex min-h-[44px] items-center justify-center gap-1.5 text-sm font-semibold text-slate-200 hover:text-white"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                  or chat on WhatsApp
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* GROUP & CHARTER CTA STRIP */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-manzo-tint-blue p-5 sm:flex-row sm:items-center sm:p-8">
+      {/* GROUP & CHARTER */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-white p-5 shadow-card sm:flex-row sm:items-center sm:p-8 lg:p-10">
           <div className="max-w-2xl">
             <SectionHeader
-              eyebrow="Group & Charter Travel"
               title="Planning something big? Good. We like big."
               lead="Chartering a plane for a delegation? Moving 500 people? Booking hotels for a whole team or an event? Tell us the vision and we will build the logistics around it."
             />
           </div>
-          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
-            <ButtonLink href="/contact?topic=Corporate+travel">Tell us about your group</ButtonLink>
-            <ButtonLink href="/about" variant="secondary">
+          <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto">
+            <ButtonLink href="/contact?topic=Corporate+travel" size="lg">
+              <Users className="h-4 w-4" />
+              Tell us about your group
+            </ButtonLink>
+            <ButtonLink href="/about" variant="ghost">
               About Manzo
             </ButtonLink>
           </div>

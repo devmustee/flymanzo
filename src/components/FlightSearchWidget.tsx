@@ -16,11 +16,18 @@ import {
   Briefcase,
   AlertCircle,
   X,
+  Building2,
+  Car,
+  FileCheck2,
+  Compass,
+  ArrowRight,
 } from "lucide-react";
 import { useCurrency } from "@/components/CurrencyProvider";
 import { MobileSheet } from "@/components/MobileSheet";
 import { DateField } from "@/components/DateField";
-import { MANZO_CONTACT } from "@/lib/manzo-data";
+import { MANZO_CONTACT, MANZO_SERVICES } from "@/lib/manzo-data";
+import { buttonClass } from "@/components/ui";
+import { buildWhatsAppHref } from "@/lib/flight-utils";
 import type {
   AirportRecord,
   CabinClass,
@@ -28,6 +35,44 @@ import type {
   PassengerCounts,
   TripType,
 } from "@/types/flight";
+
+
+type ServiceTabId = "hotels" | "rides" | "visa" | "tours";
+
+const PRODUCT_TABS: { id: "flights" | ServiceTabId; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "flights", label: "Flights", Icon: Plane },
+  { id: "hotels", label: "Hotels", Icon: Building2 },
+  { id: "rides", label: "Rides", Icon: Car },
+  { id: "visa", label: "Visa", Icon: FileCheck2 },
+  { id: "tours", label: "Tours", Icon: Compass },
+];
+
+/** Non-flight products are arranged by the team, so the tab explains that instead of showing a search form. */
+function ServicePanel({ id }: { id: ServiceTabId }) {
+  const service = MANZO_SERVICES.find((s) => s.id === id);
+  if (!service) return null;
+  const whatsapp = buildWhatsAppHref(
+    MANZO_CONTACT.whatsappHref,
+    `Hello Manzo, I'd like help with ${service.title.toLowerCase()}.`
+  );
+  return (
+    <div role="tabpanel" className="rounded-2xl bg-manzo-tint-blue p-4 sm:p-6">
+      <p className="text-caption font-semibold text-manzo-blue-ink">Booked with our team</p>
+      <h3 className="mt-1 text-title font-bold text-slate-900">{service.title}</h3>
+      <p className="mt-1.5 text-sm text-slate-600">{service.description}</p>
+      <div className="mt-4 grid gap-2.5 sm:flex">
+        <Link href={service.href} className={buttonClass({ size: "lg" })}>
+          {service.cta}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "secondary", size: "lg" })}>
+          <MessageCircle className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          WhatsApp the team
+        </a>
+      </div>
+    </div>
+  );
+}
 
 let cachedAirports: AirportRecord[] | null = null;
 let airportsPromise: Promise<AirportRecord[]> | null = null;
@@ -212,7 +257,7 @@ function AirportInput({
         type="button"
         onClick={handleOpen}
         aria-label={`${label}: ${query || placeholder}`}
-        className="pressable flex min-h-[54px] w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 pr-12 text-left transition active:border-manzo-blue active:bg-white md:hidden"
+        className="pressable flex min-h-[56px] w-full items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3 py-2 pr-12 text-left transition active:border-manzo-blue md:hidden"
       >
         {code ? (
           <span className="inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-lg bg-manzo-tint-blue px-2 text-xs font-semibold tracking-wider text-manzo-blue-ink tabular-nums">
@@ -412,7 +457,8 @@ export function FlightSearchWidget({
   const { currency } = useCurrency();
   const today = useMemo(() => getDefaultDate(0), []);
 
-  const [activeTab, setActiveTab] = useState<"flights" | "manage" | "checkin">("flights");
+  const [activeTab, setActiveTab] = useState<"flights" | "manage" | "checkin" | "service">("flights");
+  const [serviceTab, setServiceTab] = useState<ServiceTabId>("hotels");
   const [tripType, setTripType] = useState<TripType>(initialTripType);
   const [flexible, setFlexible] = useState(initialFlexible);
 
@@ -649,71 +695,57 @@ export function FlightSearchWidget({
         compact ? "p-4 sm:p-5" : "p-4 sm:p-7"
       }`}
     >
-      {/* Top Mode Tabs */}
-      <div className="mb-3.5 flex flex-col gap-2.5 border-b border-slate-100 pb-3.5 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:pb-4">
+      {/* Booking hub: product tabs (flights search live; other services go through the team) */}
+      {!compact && (
         <div
-          className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-flex"
+          className="no-scrollbar -mx-4 -mt-1 mb-3 flex gap-1 overflow-x-auto border-b border-slate-100 px-3 sm:-mx-7 sm:mb-5 sm:px-6"
           role="tablist"
-          aria-label="Booking tools"
+          aria-label="What would you like to book?"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "flights"}
-            onClick={() => setActiveTab("flights")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
-              activeTab === "flights"
-                ? "bg-manzo-blue text-white shadow-card"
-                : "text-slate-600 hover:text-slate-950"
-            }`}
-          >
-            <Plane className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span>Flights</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "manage"}
-            onClick={() => setActiveTab("manage")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
-              activeTab === "manage"
-                ? "bg-manzo-blue text-white shadow-card"
-                : "text-slate-600 hover:text-slate-950"
-            }`}
-          >
-            <Briefcase className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span>
-              Manage<span className="hidden min-[440px]:inline"> booking</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "checkin"}
-            onClick={() => setActiveTab("checkin")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
-              activeTab === "checkin"
-                ? "bg-manzo-blue text-white shadow-card"
-                : "text-slate-600 hover:text-slate-950"
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-            <span>Check-in</span>
-          </button>
+          {PRODUCT_TABS.map(({ id, label, Icon }) => {
+            const selected = id === "flights" ? activeTab !== "service" : activeTab === "service" && serviceTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => {
+                  if (id === "flights") setActiveTab("flights");
+                  else {
+                    setServiceTab(id);
+                    setActiveTab("service");
+                  }
+                }}
+                className={`pressable relative flex min-h-[52px] min-w-[60px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 pb-1.5 pt-1 sm:flex-none sm:px-2.5 text-xs font-semibold transition sm:min-w-[84px] sm:text-sm ${
+                  selected ? "text-manzo-blue-ink" : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                {label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full ${selected ? "bg-manzo-blue" : "bg-transparent"}`}
+                />
+              </button>
+            );
+          })}
         </div>
+      )}
 
-        {activeTab === "flights" && (
-          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:self-auto">
-            <input
-              type="checkbox"
-              checked={flexible}
-              onChange={(e) => setFlexible(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink focus:ring-manzo-blue"
-            />
-            Flexible dates
-          </label>
-        )}
-      </div>
+      {activeTab === "flights" && (
+        <label className="mb-3 hidden min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:float-right sm:inline-flex">
+          <input
+            type="checkbox"
+            checked={flexible}
+            onChange={(e) => setFlexible(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink focus:ring-manzo-blue"
+          />
+          Flexible dates
+        </label>
+      )}
+
+      {activeTab === "service" && <ServicePanel id={serviceTab} />}
 
       {/* Tab 1: Live Flight Search */}
       {activeTab === "flights" && (
@@ -800,6 +832,17 @@ export function FlightSearchWidget({
                 endLabel="Return"
                 startId="flight-depart"
                 endId="flight-return"
+                sheetExtra={
+                  <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={flexible}
+                      onChange={(e) => setFlexible(e.target.checked)}
+                      className="h-5 w-5 rounded border-slate-300 text-manzo-blue-ink focus:ring-manzo-blue"
+                    />
+                    My dates are flexible
+                  </label>
+                }
                 className={
                   tripType === "round-trip"
                     ? "grid grid-cols-2 gap-2.5 md:col-span-7 lg:col-span-4"
@@ -814,7 +857,7 @@ export function FlightSearchWidget({
                   tripType === "round-trip" ? "md:col-span-5 lg:col-span-3" : "md:col-span-6 lg:col-span-3"
                 }`}
               >
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="mb-1 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 md:block">
                   Travelers &amp; Class
                 </span>
                 <button
@@ -826,13 +869,19 @@ export function FlightSearchWidget({
                       setTravelerOpen((o) => !o);
                     }
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-left text-sm font-semibold text-slate-900 transition hover:border-slate-300"
+                  aria-label={`Travelers and class: ${totalTravelers} ${totalTravelers === 1 ? "traveler" : "travelers"}, ${cabinLabelMap[cabinClass]}`}
+                  className="flex min-h-[56px] w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-left text-sm font-semibold text-slate-900 transition hover:border-slate-400 md:min-h-[48px] md:border-slate-200 md:bg-slate-50/80 md:py-2.5"
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2.5">
                     <Users className="h-4 w-4 shrink-0 text-manzo-blue-ink" />
-                    <span className="truncate">
-                      {totalTravelers} {totalTravelers === 1 ? "Traveler" : "Travelers"} ·{" "}
-                      {cabinLabelMap[cabinClass]}
+                    <span className="min-w-0">
+                      <span className="block text-caption font-semibold uppercase tracking-wider text-slate-500 md:hidden">
+                        Travelers &amp; class
+                      </span>
+                      <span className="block truncate">
+                        {totalTravelers} {totalTravelers === 1 ? "Traveler" : "Travelers"} ·{" "}
+                        {cabinLabelMap[cabinClass]}
+                      </span>
                     </span>
                   </span>
                   <ChevronDown className="ml-1 h-4 w-4 shrink-0 text-slate-400" />
@@ -982,20 +1031,20 @@ export function FlightSearchWidget({
             </div>
           )}
 
-          <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-3 sm:border-t sm:border-slate-100 sm:pt-5">
+            <button
+              type="submit"
+              className="pressable inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-manzo-blue px-8 text-base font-semibold text-white shadow-raised shadow-manzo-blue/25 transition hover:bg-manzo-blue-dark sm:min-h-[52px] sm:w-auto"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" />
+              Search flights
+            </button>
             <p className="text-center text-xs text-slate-500 sm:text-left">
               Live fares in <span className="font-semibold text-slate-700">{currency}</span> ·{" "}
               <Link href="/contact" className="-my-3.5 inline-block py-3.5 font-semibold text-manzo-blue-ink hover:underline">
                 Need group or negotiated fares?
               </Link>
             </p>
-            <button
-              type="submit"
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-manzo-blue px-7 py-3.5 text-sm font-semibold text-white shadow-raised shadow-manzo-blue/25 transition hover:bg-manzo-blue-dark pressable sm:min-h-[48px] sm:w-auto"
-            >
-              <Search className="h-4 w-4" />
-              Search Flights
-            </button>
           </div>
         </form>
       )}
@@ -1071,6 +1120,32 @@ export function FlightSearchWidget({
           </div>
         </div>
       )}
+      {!compact && activeTab !== "service" && (
+        <div className="mt-1 flex items-center justify-center gap-1 text-xs font-semibold text-slate-500 sm:justify-start">
+          {activeTab !== "flights" && (
+            <>
+              <button type="button" onClick={() => setActiveTab("flights")} className="min-h-[44px] px-1 text-manzo-blue-ink hover:underline">
+                Search flights
+              </button>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          {activeTab !== "manage" && (
+            <button type="button" onClick={() => setActiveTab("manage")} className="inline-flex min-h-[44px] items-center gap-1 px-1 hover:text-slate-900">
+              <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+              Manage a booking
+            </button>
+          )}
+          {activeTab === "flights" && <span aria-hidden="true">·</span>}
+          {activeTab !== "checkin" && (
+            <button type="button" onClick={() => setActiveTab("checkin")} className="inline-flex min-h-[44px] items-center gap-1 px-1 hover:text-slate-900">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              Online check-in
+            </button>
+          )}
+        </div>
+      )}
+
     </div>
   );
 }

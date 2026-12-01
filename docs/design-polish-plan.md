@@ -80,6 +80,7 @@ The audit used a production build of the current working tree, in browser emulat
 | Raw hex colours in `className`s | ≤ 10 (photo overlays only) | `grep` in CI |
 | Font weights in use | 3 (medium, semibold, bold); extrabold for display only | `grep` |
 | Lighthouse mobile on the **deployed host** | Perf ≥ 90, A11y 100, LCP ≤ 2.5 s, CLS ≤ 0.05 | 3 runs, median |
+| Side-by-side with Wakanow (§4b) | No item left on the "looks less finished" list at the end of Phases 2, 3 and 5 | Screenshots at 375 × 812 and 1440 × 900 |
 | Real-device review | Signed off on iPhone (Safari), mid-range Android (Chrome) and one small screen (≤ 360 px) | Checklist in §8 |
 
 ## 4. Design direction: what "upscale" means here
@@ -101,6 +102,32 @@ The audit used a production build of the current working tree, in browser emulat
 6. **Thumb-first, still.**
    - Primary actions sit in the bottom 40% of the screen.
    - 16 px minimum for inputs, 12 px for text, 44 px for targets. Phase 6 adds a CI guard.
+
+## 4b. Benchmark: Wakanow (reviewed 2026-12-01)
+
+The owner asked for the design to reach the same standard as [wakanow.com](https://www.wakanow.com/), Nigeria's best-known online travel agency. We match its **quality bar and proven patterns**, not its brand: no copying of its logo, colours, copy, layout pixel-for-pixel, illustrations or photos. Fly Manzo keeps its own blue, navy, amber and voice.
+
+**What Wakanow does on a phone (375 × 812), measured in the browser:**
+
+| Area | Wakanow | Fly Manzo today | Gap to close |
+|---|---|---|---|
+| Hero | One-line H1 (~28 px), no badge, no subtitle; the search card starts at ~135 px | Badge + 2-line H1 + 2-line subtitle + proof row; card starts at ~330 px | Trim to H1 only on phones |
+| Search CTA | Full-width pill, ~56 px tall, bottom edge at ~727 px: **visible without scrolling** | Bottom edge at 932 px (360 × 740): below the fold | Phase 2 |
+| Product tabs | Icon-over-label tabs inside the card (Flights, Hotels, Packages, Tours, Visa), horizontally scrollable | Flights / Manage / Check-in pill tabs | One "booking hub" with our real products |
+| Fields | Large outlined fields, small caps label inside, leading icon, round swap button between From and To, Departure and Return joined in one box, travellers as its own field | Similar parts, but less consistent and less boxy | Restyle fields to one consistent "boxed field" |
+| Trust | Chips *under* the card: travellers, 24/7 support, IATA certified, flexible payment | Proof row above the card + badge rail under it | One row of verified chips under the card |
+| Content | Photo-led destination rail, then offers as horizontal cards (photo left; route, airline · duration · "from ₦…", "Book now") | Navy route cards with codes only, 6-up service grid, two navy bands | Photo-led rails; compact rows |
+| Surfaces | Light grey-blue page (`#F2F6F9`-ish) with white rounded panels; navy reserved for feature bands | White page, alternating tints, three navy blocks | Light page + white panels; one navy band |
+| Type | Geometric sans (DM Sans), bold headings, regular body, very little uppercase | Plus Jakarta Sans + Inter; uppercase eyebrows on every section | Keep our fonts; cut uppercase eyebrows |
+| Desktop | Products listed in the top nav; one-row search bar (From, swap, To, dates, travellers, Search) under a short hero | Stacked card | One-row search from `lg` |
+
+**Where we will *not* follow Wakanow:**
+- **No invented numbers.** Wakanow shows "2M+ travellers", member savings and struck-through prices. We show only figures the owner can source (see §7). Offer cards show "from ₦…" only when the price comes from a live search, never a hard-coded one.
+- **No app or membership sections.** Fly Manzo has neither; we won't add placeholders.
+- **No long SEO essay on the home page** (Wakanow's phone home is ~10,400 px, about 13 screens, mostly article text). We keep our ≤ 5.5-screen target and put long copy on `/flights` and `/about`.
+- **Footer:** Wakanow's phone footer is ~1,050 px; ours stays at ≤ 450 px collapsed.
+
+**How we check "same standard":** at the end of Phases 2, 3 and 5, put Fly Manzo and Wakanow side by side at 375 × 812 and 1440 × 900 (first screen, one content section, results, checkout) and list anything that still looks less finished. That list either becomes fixes in the same phase or is written up here as accepted differences.
 
 ## 5. Phased plan
 
@@ -195,37 +222,70 @@ The aim is to make polish cheap: after this phase, every later change is a token
 > - ~~checkout and results buttons~~ done: the pay, continue, results empty-state, filter-sheet, confirmation and session-missing buttons now use `buttonClass`. The compact phone "Book" stretched link, the filter icon button and the date strip stay custom on purpose;
 > - ~~spacing rhythm~~ done: content sections use `py-12 sm:py-20` (heroes keep `py-10 sm:py-16`), and the 25 large panels use `p-5` on phones and `sm:p-6`/`sm:p-8` above. Re-swept 13 routes at 320/375 px: no overflow, and no tap target under 44 px outside the footer (the inline "Need group or negotiated fares?" link got a 44 px hit area).
 
-### Phase 2: Home, recomposed for a phone · ~2 days
+### Phase 2: Home, rebuilt to the benchmark · ~3 days · ✅ done 2026-12-01
 
-The target is 5.5 screens or less, with the search box fully in the first screen and a clear story: *search → proof → what we do → human help → group travel*.
+The target is 5.5 screens or less, with the whole search card and its button in the first screen, and a clear story: *search → trust → popular routes → what we do → human help → group travel*. Benchmark: §4b.
 
 - **First screen (M1).**
-  - Trim the hero to the badge, H1 (2 lines max) and the search card.
-  - The rating and "IATA certified" line move to a single row *under* the search card, where they reassure at the point of action.
-  - The Search button must clear 740 px.
-  - Hide "Flexible dates" behind the date field (inside the date sheet) on phones.
-- **Search tabs.** Manage and Check-in become small text links under the card on phones ("Manage a booking · Online check-in"), so the card is about searching.
-- **Carousels (M3).**
-  - Add `scroll-px-4` with `snap-start`, show 85% card width so the next card peeks, and add a dot or "1 / 6" indicator.
-  - Respect `prefers-reduced-motion` for any auto-scroll (there is none today; keep it that way).
+  - On phones, the hero is **one line of H1** and the search card. Remove the badge and the subtitle below `sm` (keep them on desktop, where there's room).
+  - The Search button becomes a full-width pill (`rounded-full`, 56 px) and its bottom edge must sit above **740 px at 360 × 740**, clear of the bottom nav.
+  - One row of **verified trust chips under the card** replaces the proof row and the badge rail: IATA certified, "Talk to a person" (phone/WhatsApp), Paystack-secured payment. The rating chip stays only if the owner sources "5.0 stars (69k reviews)" (§7.2).
+- **Booking hub tabs.**
+  - The card's top row becomes icon-over-label product tabs: **Flights · Hotels · Rides · Visa · Tours**, horizontally scrollable on phones with a fade edge.
+  - Flights holds the live search. The other tabs show a short "Book with our team" panel (what we arrange, one primary action to the service page or WhatsApp). No fake search forms.
+  - "Manage booking" and "Check-in" move to small text links under the card ("Manage a booking · Online check-in").
+- **Boxed fields.**
+  - One field style for From, To, dates and travellers: outlined 56–64 px box, small label inside, leading icon, value in semibold.
+  - The round swap button sits on the seam between From and To; Departure and Return share one split box.
+  - Cabin class moves into the travellers sheet; "Flexible dates" moves into the date sheet on phones.
+- **Desktop search bar.** From `lg`, the card becomes one row: From, swap, To, dates, travellers, Search. The product nav also appears in the header.
+- **Surfaces.** The home page sits on `surface-page` (light grey-blue) with white rounded panels for content sections; navy is used once below the hero.
+- **Popular routes, photo-led (M3).**
+  - Route cards get a destination photo on top (owner-licensed, §7.3; until then the current navy route art), the route as the title, a one-line description and "Search fares".
+  - No prices on these cards unless we fetch them live.
+  - Rail mechanics: `scroll-px-4` with `snap-start`, 85% card width so the next card peeks, and a "1 / 6" indicator. No auto-scroll.
 - **Merge and cut (M2, V6).**
-  - "How it works" and "Fare negotiation" become **one** navy band, "Two ways to book", with two equal columns (stacked on phones) and one fullWidth button each.
-  - The step cards become a compact numbered list, not cards in a card.
-  - The "What we do" 2×3 grid becomes a horizontal list of 6 compact rows (icon, title, one line, chevron) on phones; it stays a grid on desktop. That saves about 900 px.
-  - "Why choose us" keeps the IATA proof and one feature carousel. Its copy goes to the owner (V8).
+  - "How it works" and "Fare negotiation" become **one** navy band, "Two ways to book", with two equal columns (stacked on phones) and one full-width button each. Steps become a compact numbered list, not cards in a card.
+  - "What we do" becomes 6 compact rows on phones (icon, title, one line, chevron); a grid on desktop. Saves about 900 px.
+  - "Why choose us" keeps the IATA proof and one feature rail. Its copy goes to the owner (V8). Drop uppercase eyebrows except one per band.
 - **Footer (M5).**
   - On phones, the four link columns become an accordion (`<details>`, 48 px rows) under the brand block and contact rows.
-  - Target: 450 px or less collapsed, with every row 44 px or more.
-  - Navy background, so it matches the hero (V6).
+  - Target: 450 px or less collapsed, every row 44 px or more, navy (V6).
 
 **Acceptance:**
-- the Search CTA is visible at 360 × 740 without scrolling;
-- the home page is 5.5 screens or less;
-- the footer is 450 px or less collapsed;
-- no card's edge is clipped in a carousel at rest.
+- the Search CTA's bottom edge is above 740 px at 360 × 740 and above the bottom nav at 375 × 812;
+- the home page is 5.5 screens or less, and the footer 450 px or less collapsed;
+- no card edge is clipped in a rail at rest;
+- the §4b side-by-side review at 375 and 1440 px leaves no open item.
+
+> **What shipped** (measured on the dev build, 360 × 740 unless noted):
+>
+> | Metric | Before | After | Target |
+> |---|---|---|---|
+> | Search button bottom edge | 932 px | **663 px** (bottom nav starts at 675) | ≤ 740 px |
+> | Home length, excl. footer | 8.02 screens | **5.44 screens** | ≤ 5.5 |
+> | Footer on phones | 1,072 px | **409 px** collapsed | ≤ 450 px |
+> | Overflow / tap targets < 44 px, 10 routes at 320 + 375 px | — | **0 / 0** | 0 / 0 |
+>
+> - **Search card:**
+>   - Product tabs for Flights · Hotels · Rides · Visa · Tours. Non-flight tabs show a "Booked with our team" panel with the service page and WhatsApp.
+>   - "Manage a booking · Online check-in" moved to links under the card.
+>   - Boxed 56 px fields with labels inside on phones, and a 56 px full-width pill Search button.
+>   - "Flexible dates" sits in the date sheet on phones, through `DateField`'s new `sheetExtra` slot.
+>   - The `compact` widget on results is unchanged.
+> - **Hero:** on phones it's H1 + card only, with one row of trust chips under the card at all sizes. The headline copy is kept, so it wraps to 2 lines at 28 px instead of the one line in the benchmark. The chips reuse existing copy only (rating, 500+ airlines, secure booking, IATA); the rating source is still open in §7.2.
+> - **Body:**
+>   - The page is `surface-page` with white panels.
+>   - Routes and "Why us" use the new `ScrollRail` (85% peek, `scroll-px-4`, "1 / 6" counter, no auto-scroll).
+>   - "What we do" is 6 compact rows on phones.
+>   - "How it works" + "Fare negotiation" merged into one navy band; on phones the steps sit behind a "How it works" disclosure.
+>   - Uppercase eyebrows kept only on routes and the navy band. Home sections use `py-10` on phones to hit the length target.
+> - **Footer:** a data-driven column list, with a `<details>` accordion (48 px rows) plus call/WhatsApp/email icon buttons on phones. The bottom-nav clearance moved from `<main>` to the footer, so there's no white strip above it.
+> - **Not done here:** destination photos for route cards (waiting on §7.3); the §4b side-by-side review still needs the owner's eye on a real phone.
 
 ### Phase 3: Results & checkout, the premium flow · ~2 days
 
+- **Benchmark first (§4b).** Before building, walk Wakanow's results, flight details and checkout on a phone (search only, never pay) and note: card density, how the fare breakdown is shown, filter and sort patterns, and how the selected flight is summarised on later steps. Match the density and clarity; keep our all-in price rule (T1).
 - **Results above the fold (M6).**
   - Fold the route summary into the sticky bar (route, date and pax on one line, with Modify as an icon).
   - Drop the stepper on results for phones; it's step 1 and the bar already says where you are.
@@ -266,6 +326,7 @@ The target is 5.5 screens or less, with the search box fully in the first screen
   All three stay navy and share tokens, but they stop looking identical.
 - **Imagery (V4).**
   - Commission or license **one honest photo per service**: hotel, airport transfer, a visa-documents flat-lay, tours (Nigeria), group charter. That's 5 in total, delivered as AVIF/WebP through `next/image` at 30 KB or less each on phones.
+  - Add **6 destination photos** for the home route rail (§4b), from the same licensed source.
   - Until they exist, use **no photo** rather than the airplane: a navy hero with a large line icon and a tint pattern.
 - **Maintenance notice.** The "Hotels / Rides under maintenance" banner becomes a calm inline card: amber icon, one sentence, "Book with our team instead" and a WhatsApp button. Remove it from the top status bar on those pages, so the message isn't repeated.
 - **About.** Turn the "Rooted in Abuja" block into a real address card with a map link (`geo:` / Google Maps URL, no embed) and opening times only if the owner supplies them.
@@ -309,20 +370,21 @@ The target is 5.5 screens or less, with the search box fully in the first screen
 |---|---|---|---|
 | 0 Trust fixes | 1 d | Owner decisions (§7) | **Ship first**: it touches money |
 | 1 Design system v2 | 2 d | 0 | Unlocks cheap polish everywhere |
-| 2 Home recomposed | 2 d | 1 | Biggest visual change |
+| 2 Home, to the benchmark | 3 d | 1 | Biggest visual change; booking hub + boxed fields add a day |
 | 3 Results & checkout | 2 d | 0, 1 | Can run in parallel with 2 (different files) |
 | 4 Service pages | 1.5 d + assets | 1 | Photos can arrive later; ship icon heroes first |
 | 5 Brand & motion | 1.5 d | 1, vector logo | |
 | 6 Guard rails & devices | 1 d | all | The CI parts can start right after Phase 1 |
 
-The total is about **11 working days** for one engineer, or about 7 calendar days with two (Phases 2 and 3 in parallel).
+The total is about **12 working days** for one engineer, or about 7 calendar days with two (Phases 2 and 3 in parallel).
 
 ## 7. Owner decisions needed
 
 1. **Service charge.** Is the ₦100,000 (economy) / ₦500,000 (business) per passenger charge correct and intended? Should results show it separately or all-in? What applies when the customer searches in USD, GBP or EUR?
 2. **Copy check.** Do you have a source for "5.0 stars (69k reviews)"? Should the carbon-offset text in "Why choose us" stay, or be replaced with service promises? Should it be "4,500+ destinations"?
-3. **Assets.** The original vector logo, and approval to commission or license 5 service photos (budget and source).
-4. **Facts we may state.** Any numbers for service pages (visa countries, airport-pickup cities, office hours) need your sign-off; none will be invented.
+3. **Assets.** The original vector logo, and approval to commission or license 5 service photos plus 6 destination photos for the route rail (budget and source).
+4. **Trust chips.** Which of these can we show under the search card: IATA certified (yes, already stated), 24/7 support (only if true), number of travellers served (only with a source)?
+5. **Facts we may state.** Any numbers for service pages (visa countries, airport-pickup cities, office hours) need your sign-off; none will be invented.
 
 ## 8. Verification plan
 
