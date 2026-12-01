@@ -273,6 +273,21 @@ export const CONTACT_FAQS = [
   },
 ];
 
+/**
+ * Manzo service charge per passenger, by the currency the booking is paid in.
+ *
+ * Only enter amounts the business has approved. A currency that isn't listed can't be paid online:
+ * visitors searching in it are offered "Book with our team" (WhatsApp) instead, so a wrong figure can
+ * never be billed. `business` applies to Business-class cabins; every other cabin uses `standard`.
+ */
+export const SERVICE_CHARGE_PER_PASSENGER: Record<string, { standard: number; business: number }> = {
+  NGN: { standard: 100_000, business: 500_000 },
+  // Add once approved, e.g.:
+  // USD: { standard: 0, business: 0 },
+  // GBP: { standard: 0, business: 0 },
+  // EUR: { standard: 0, business: 0 },
+};
+
 export const FLIGHT_EXTRAS: FlightExtraOption[] = [
   {
     id: "travel-insurance",

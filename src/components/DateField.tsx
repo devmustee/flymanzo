@@ -4,16 +4,15 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { createPortal } from "react-dom";
 import { MobileSheet } from "@/components/MobileSheet";
+import { formatTripDate } from "@/lib/flight-utils";
 
 /* ------------------------------------------------------------------ */
 /* Date helpers. Values are ISO `YYYY-MM-DD`; all maths runs in UTC so  */
 /* the device time zone and locale never shift or reformat a date.     */
 /* ------------------------------------------------------------------ */
 
-const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const WEEKDAYS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const WEEKDAY_INITIALS = ["M", "T", "W", "T", "F", "S", "S"];
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -43,10 +42,9 @@ const weekdayIndex = (iso: string) => (utc(iso).getUTCDay() + 6) % 7;
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 const isValidISO = (iso?: string): iso is string => !!iso && /^\d{4}-\d{2}-\d{2}$/.test(iso);
 
-/** "Thu, 10 Dec" */
+/** "Thu, 10 Dec": delegates to the site-wide trip date format. */
 export function formatShortDate(iso: string) {
-  const { m, d } = parseISO(iso);
-  return `${WEEKDAYS_SHORT[weekdayIndex(iso)]}, ${d} ${MONTHS_SHORT[m]}`;
+  return formatTripDate(iso);
 }
 
 /** "Thursday, 10 December 2026" */
@@ -302,7 +300,7 @@ function Calendar({ mode, start, end, min, max, activeField, onPick, layout, onE
           onClick={() => setViewMonth((v) => addMonths(v, -1))}
           disabled={!canPrev}
           aria-label="Previous month"
-          className="pressable absolute left-0 top-[-6px] inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+          className="pressable absolute left-0 top-[-10px] inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-30"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -311,7 +309,7 @@ function Calendar({ mode, start, end, min, max, activeField, onPick, layout, onE
           onClick={() => setViewMonth((v) => addMonths(v, 1))}
           disabled={!canNext}
           aria-label="Next month"
-          className="pressable absolute right-0 top-[-6px] inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+          className="pressable absolute right-0 top-[-10px] inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-30"
         >
           <ChevronRight className="h-5 w-5" />
         </button>

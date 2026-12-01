@@ -224,7 +224,7 @@ function AirportInput({
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
             {label}
           </span>
           <span
@@ -337,7 +337,7 @@ function AirportInput({
                   setQuery("");
                   onSelect("", "");
                 }}
-                className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
+                className="-my-2 -mr-2 ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -661,7 +661,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "flights"}
             onClick={() => setActiveTab("flights")}
-            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "flights"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -675,7 +675,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "manage"}
             onClick={() => setActiveTab("manage")}
-            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "manage"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -691,7 +691,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "checkin"}
             onClick={() => setActiveTab("checkin")}
-            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "checkin"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -703,7 +703,7 @@ export function FlightSearchWidget({
         </div>
 
         {activeTab === "flights" && (
-          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:self-auto">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:self-auto">
             <input
               type="checkbox"
               checked={flexible}
@@ -732,7 +732,7 @@ export function FlightSearchWidget({
                 type="button"
                 aria-pressed={tripType === opt.id}
                 onClick={() => setTripType(opt.id)}
-                className={`pressable min-h-[38px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition sm:min-h-[40px] sm:px-4 ${
+                className={`pressable min-h-[44px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition sm:px-4 ${
                   tripType === opt.id
                     ? "bg-white text-manzo-navy shadow-card"
                     : "text-slate-600 hover:text-slate-950"
@@ -767,7 +767,7 @@ export function FlightSearchWidget({
                   type="button"
                   onClick={handleSwap}
                   aria-label="Swap departure and arrival airports"
-                  className="pressable absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card ring-2 ring-white transition hover:border-manzo-blue hover:text-manzo-blue-ink md:left-1/2 md:right-auto md:top-[calc(50%+10px)] md:h-9 md:w-9 md:-translate-x-1/2 md:-translate-y-1/2"
+                  className="pressable absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card ring-2 ring-white transition hover:border-manzo-blue hover:text-manzo-blue-ink md:left-1/2 md:right-auto md:top-[calc(50%+10px)] md:h-9 md:w-9 md:-translate-x-1/2 md:-translate-y-1/2"
                 >
                   <ArrowLeftRight className="h-4 w-4 rotate-90 md:rotate-0" />
                 </button>

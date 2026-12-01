@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useId,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -32,7 +33,8 @@ import {
   formatCurrency,
   formatDurationMinutes,
   getItineraryStops,
-  getOfferCheckedBagWeight,
+  getOfferCheckedBaggage,
+  getServiceCharge,
   getOfferDepartureMinutes,
   getOfferPrice,
   getOfferTotalDuration,
@@ -61,6 +63,8 @@ const SORT_TABS: { id: SortKey; label: string }[] = [
 
 /** Nearby-date offsets offered when a search comes back empty or fails. */
 const NEARBY_DAY_OFFSETS = [-3, -2, -1, 1, 2, 3];
+/** Baggage filter value meaning "any checked bag included", whatever its weight. */
+const BAG_INCLUDED = 1;
 
 function ResultsContent() {
   const router = useRouter();
@@ -246,6 +250,7 @@ function ResultsContent() {
     const stopCounts: Record<number, number> = { 0: 0, 1: 0, 2: 0 };
     const airlineCounts: Record<string, number> = {};
     let checkedBagCount = 0;
+    let hasBagWeights = false;
 
     for (const offer of offers) {
       const maxStops = Math.max(...offer.itineraries.map((it) => getItineraryStops(it)));
@@ -254,10 +259,22 @@ function ResultsContent() {
       for (const code of extractAirlineCodes(offer)) {
         airlineCounts[code] = (airlineCounts[code] || 0) + 1;
       }
-      if (getOfferCheckedBagWeight(offer) >= 20) checkedBagCount += 1;
+      const bag = getOfferCheckedBaggage(offer);
+      if (bag.included) checkedBagCount += 1;
+      if (bag.weightKg) hasBagWeights = true;
     }
-    return { stopCounts, airlineCounts, checkedBagCount };
+    return { stopCounts, airlineCounts, checkedBagCount, hasBagWeights };
   }, [offers]);
+
+  const serviceCharge = useMemo(
+    () =>
+      getServiceCharge(
+        payload.passenger.travelClass,
+        payload.passenger.adults + payload.passenger.children + payload.passenger.infants,
+        currency,
+      ),
+    [payload, currency],
+  );
 
   const filteredAndSorted = useMemo(() => {
     const filtered = offers.filter((offer) => {
@@ -275,7 +292,10 @@ function ResultsContent() {
       }
 
       if (minBagWeight > 0) {
-        if (getOfferCheckedBagWeight(offer) < minBagWeight) return false;
+        const bag = getOfferCheckedBaggage(offer);
+        if (!bag.included) return false;
+        // Weight thresholds only match fares that actually state a weight.
+        if (minBagWeight > BAG_INCLUDED && (bag.weightKg ?? 0) < minBagWeight) return false;
       }
 
       if (timeWindow.length > 0) {
@@ -624,6 +644,7 @@ function ResultsContent() {
                 selectedStops={selectedStops}
                 setSelectedStops={setSelectedStops}
                 minBagWeight={minBagWeight}
+                hasBagWeights={filterStats.hasBagWeights}
                 setMinBagWeight={setMinBagWeight}
                 timeWindow={timeWindow}
                 setTimeWindow={setTimeWindow}
@@ -690,7 +711,7 @@ function ResultsContent() {
                         prev.includes(0) ? prev.filter((s) => s !== 0) : [...prev, 0],
                       )
                     }
-                    className={`pressable inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                       selectedStops.includes(0)
                         ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
@@ -702,10 +723,10 @@ function ResultsContent() {
                 {filterStats.checkedBagCount > 0 && (
                   <button
                     type="button"
-                    aria-pressed={minBagWeight >= 20}
-                    onClick={() => setMinBagWeight((w) => (w >= 20 ? 0 : 20))}
-                    className={`pressable inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-                      minBagWeight >= 20
+                    aria-pressed={minBagWeight > 0}
+                    onClick={() => setMinBagWeight((w) => (w > 0 ? 0 : BAG_INCLUDED))}
+                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      minBagWeight > 0
                         ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
                     }`}
@@ -720,7 +741,7 @@ function ResultsContent() {
                     onClick={() =>
                       setSelectedAirlines((prev) => prev.filter((c) => c !== code))
                     }
-                    className="pressable inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold text-manzo-blue-ink"
+                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold text-manzo-blue-ink"
                   >
                     <span>{dictionaries.carriers?.[code] || code}</span>
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -733,7 +754,7 @@ function ResultsContent() {
                     onClick={() =>
                       setTimeWindow((prev) => prev.filter((t) => t !== slot))
                     }
-                    className="pressable inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold capitalize text-manzo-blue-ink"
+                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold capitalize text-manzo-blue-ink"
                   >
                     <span>{slot}</span>
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -895,6 +916,7 @@ function ResultsContent() {
                     offer={offer}
                     dictionaries={dictionaries}
                     currency={currency}
+                    serviceCharge={serviceCharge}
                     expanded={expandedOfferId === offer.id}
                     onToggleDetails={() =>
                       setExpandedOfferId(
@@ -936,6 +958,7 @@ function ResultsContent() {
           selectedStops={selectedStops}
           setSelectedStops={setSelectedStops}
           minBagWeight={minBagWeight}
+                hasBagWeights={filterStats.hasBagWeights}
           setMinBagWeight={setMinBagWeight}
           timeWindow={timeWindow}
           setTimeWindow={setTimeWindow}
@@ -986,6 +1009,7 @@ interface ResultsFilterPanelProps {
   selectedStops: number[];
   setSelectedStops: React.Dispatch<React.SetStateAction<number[]>>;
   minBagWeight: number;
+  hasBagWeights: boolean;
   setMinBagWeight: React.Dispatch<React.SetStateAction<number>>;
   timeWindow: string[];
   setTimeWindow: React.Dispatch<React.SetStateAction<string[]>>;
@@ -1001,11 +1025,14 @@ function ResultsFilterPanel({
   selectedStops,
   setSelectedStops,
   minBagWeight,
+  hasBagWeights,
   setMinBagWeight,
   timeWindow,
   setTimeWindow,
   onReset,
 }: ResultsFilterPanelProps) {
+  // Sidebar and phone sheet both render this panel; each needs its own radio group.
+  const radioGroup = useId();
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -1040,7 +1067,7 @@ function ResultsFilterPanel({
           ].map((opt) => (
             <label
               key={opt.value}
-              className="flex min-h-[32px] cursor-pointer items-center justify-between gap-2.5 text-sm"
+              className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 text-sm"
             >
               <span className="flex items-center gap-2.5">
                 <input
@@ -1077,7 +1104,7 @@ function ResultsFilterPanel({
             {availableAirlines.map(([code, name]) => (
               <label
                 key={code}
-                className="flex min-h-[32px] cursor-pointer items-center justify-between gap-2.5 text-sm"
+                className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <input
@@ -1115,9 +1142,15 @@ function ResultsFilterPanel({
         <div className="space-y-2">
           {[
             { weight: 0, label: "Any baggage allowance" },
-            { weight: 20, label: "20kg or more" },
-            { weight: 23, label: "23kg or more" },
-            { weight: 30, label: "30kg or more" },
+            { weight: BAG_INCLUDED, label: "Checked bag included" },
+            // kg thresholds only when some fare states a weight; we never assume one.
+            ...(hasBagWeights
+              ? [
+                  { weight: 20, label: "20kg or more" },
+                  { weight: 23, label: "23kg or more" },
+                  { weight: 30, label: "30kg or more" },
+                ]
+              : []),
           ].map((opt) => (
             <label
               key={opt.weight}
@@ -1125,7 +1158,7 @@ function ResultsFilterPanel({
             >
               <input
                 type="radio"
-                name="baggage"
+                name={`baggage-${radioGroup}`}
                 checked={minBagWeight === opt.weight}
                 onChange={() => setMinBagWeight(opt.weight)}
                 className="h-4 w-4 border-slate-300 text-manzo-blue-ink"

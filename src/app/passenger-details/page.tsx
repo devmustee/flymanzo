@@ -11,19 +11,21 @@ import {
   ChevronDown,
   Loader2,
   Lock,
-  Plane,
   Shield,
   UserCheck,
 } from "lucide-react";
 import { BookingStepper } from "@/components/BookingStepper";
 import { CheckoutSkeleton } from "@/components/RouteSkeletons";
+import { BookingSessionMissing } from "@/components/BookingSessionMissing";
 import { useKeepFocusedFieldVisible, useKeyboardOpen } from "@/hooks/useKeyboardOpen";
 import { FLIGHT_EXTRAS, PHONE_COUNTRY_CODES } from "@/lib/manzo-data";
 import {
   formatCurrency,
   formatShortDate,
   formatTime,
-  getFlightClassSurcharge,
+  getServiceCharge,
+  buildResultsHref,
+  describeOfferForWhatsApp,
   getOfferPrice,
 } from "@/lib/flight-utils";
 import type {
@@ -228,10 +230,12 @@ function PassengerDetailsContent() {
     "ECONOMY";
 
   const baseFare = offer ? getOfferPrice(offer) : 0;
-  const surcharge = useMemo(
-    () => getFlightClassSurcharge(travelClass, passengers.length || 1),
-    [travelClass, passengers.length]
+  // null = no approved service charge in this currency, so online payment isn't offered.
+  const serviceCharge = useMemo(
+    () => getServiceCharge(travelClass, passengers.length || 1, currency),
+    [travelClass, passengers.length, currency],
   );
+  const surcharge = serviceCharge?.total ?? 0;
   const extrasTotal = useMemo(
     () =>
       FLIGHT_EXTRAS.filter((e) => selectedExtraIds.includes(e.id)).reduce(
@@ -445,25 +449,38 @@ function PassengerDetailsContent() {
     }
   };
 
-  if (loaded && !offer) {
+  if (!loaded) return <CheckoutSkeleton step={2} />;
+
+  if (!offer) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <Plane className="mx-auto h-12 w-12 text-manzo-blue-ink" />
-        <h1 className="mt-4 text-h1 font-extrabold text-slate-900">
-          No flight selected
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Please search for a flight and choose an offer before entering passenger details.
-        </p>
-        <Link
-          href="/#flight-search"
-          className="pressable mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1A73E8] px-6 py-3 text-sm font-bold text-white"
-        >
-          Search Flights
-        </Link>
-      </div>
+      <BookingSessionMissing
+        title="No flight selected"
+        body="Search for a flight and choose an offer before entering passenger details. If your session ended mid-booking, our team can finish it with you."
+      />
     );
   }
+
+  if (!serviceCharge) {
+    return (
+      <BookingSessionMissing
+        title={`Online payment isn't available in ${currency} yet`}
+        body={`Our team can book this exact flight for you in ${currency}, or you can search again in naira and pay online. Nothing has been charged.`}
+        actionHref={
+          bookingState?.searchPayload
+            ? buildResultsHref(bookingState.searchPayload, { currencyCode: "NGN" })
+            : "/#flight-search"
+        }
+        actionLabel="Search again in NGN"
+        whatsappLabel="Book this flight with our team"
+        whatsappMessage={describeOfferForWhatsApp(
+          offer,
+          bookingState?.dictionaries?.carriers,
+          passengers.length || 1,
+        )}
+      />
+    );
+  }
+
 
   // One line per passenger (listing what's missing) keeps the summary short on phones.
   const errorSummary: { id: string; text: string; idx: number | null }[] = showAllErrors
@@ -533,7 +550,15 @@ function PassengerDetailsContent() {
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Service &amp; Class Surcharge</span>
+                  <span>
+                    Service charge
+                    {serviceCharge && serviceCharge.passengers > 1 && (
+                      <span className="text-slate-500">
+                        {" "}
+                        ({serviceCharge.passengers} × {formatCurrency(serviceCharge.perPassenger, currency)})
+                      </span>
+                    )}
+                  </span>
                   <span className="font-bold text-slate-900 tabular-nums">
                     {formatCurrency(surcharge, currency)}
                   </span>
@@ -1018,7 +1043,15 @@ function PassengerDetailsContent() {
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Service &amp; Class Surcharge</span>
+                  <span>
+                    Service charge
+                    {serviceCharge && serviceCharge.passengers > 1 && (
+                      <span className="text-slate-500">
+                        {" "}
+                        ({serviceCharge.passengers} × {formatCurrency(serviceCharge.perPassenger, currency)})
+                      </span>
+                    )}
+                  </span>
                   <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(surcharge, currency)}
                   </span>

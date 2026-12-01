@@ -15,7 +15,9 @@ import {
   formatTime,
   getAirlineLogoUrl,
   getItineraryStops,
-  getOfferCheckedBagWeight,
+  formatCheckedBaggage,
+  type ServiceCharge,
+  getOfferCheckedBaggage,
   getOfferPrice,
   parseDurationToMinutes,
 } from "@/lib/flight-utils";
@@ -29,6 +31,8 @@ interface OfferCardProps {
   offer: FlightOffer;
   dictionaries: FlightDictionaries;
   currency: string;
+  /** Manzo service charge for this search, or null when it can't be paid online in this currency. */
+  serviceCharge: ServiceCharge | null;
   expanded: boolean;
   onToggleDetails: () => void;
   onSelect: () => void;
@@ -74,7 +78,7 @@ function AirlineLogo({
       ) : (
         <span
           aria-hidden="true"
-          className="font-mono text-[11px] font-extrabold tracking-tight text-manzo-blue-ink"
+          className="font-mono text-xs font-extrabold tracking-tight text-manzo-blue-ink"
         >
           {code || "✈"}
         </span>
@@ -128,7 +132,7 @@ function Timeline({
   return (
     <div>
       {legLabel && (
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
           {legLabel}
         </p>
       )}
@@ -156,7 +160,7 @@ function Timeline({
           <p className={timeCls}>
             {formatTime(lastSeg?.arrival?.at)}
             {dayOffset > 0 && (
-              <sup className="ml-0.5 text-[10px] font-extrabold text-amber-700">
+              <sup className="ml-0.5 text-xs font-extrabold text-amber-700">
                 +{dayOffset}d
               </sup>
             )}
@@ -173,11 +177,11 @@ function Timeline({
 function SegmentDetails({
   offer,
   dictionaries,
-  bagWeight,
+  bagLabel,
 }: {
   offer: FlightOffer;
   dictionaries: FlightDictionaries;
-  bagWeight: number;
+  bagLabel: string | null;
 }) {
   return (
     <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-6">
@@ -230,14 +234,12 @@ function SegmentDetails({
                         {aircraftName ? ` · ${aircraftName}` : ""}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-700">
-                      <Luggage className="h-3.5 w-3.5 text-manzo-blue-ink" />
-                      <span>
-                        {bagWeight > 0
-                          ? `${bagWeight}kg checked`
-                          : "Standard cabin bag"}
-                      </span>
-                    </div>
+                    {bagLabel && (
+                      <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                        <Luggage className="h-3.5 w-3.5 text-manzo-blue-ink" />
+                        <span>{bagLabel}</span>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -253,6 +255,7 @@ export function OfferCard({
   offer,
   dictionaries,
   currency,
+  serviceCharge,
   expanded,
   onToggleDetails,
   onSelect,
@@ -262,10 +265,16 @@ export function OfferCard({
     offer.itineraries?.[0]?.segments?.[0]?.carrierCode ||
     "";
   const carrierName = dictionaries.carriers?.[primaryCode] || primaryCode;
-  const bagWeight = getOfferCheckedBagWeight(offer);
+  const baggage = getOfferCheckedBaggage(offer);
+  const bagChip = formatCheckedBaggage(baggage, "short");
+  const bagDetail = formatCheckedBaggage(baggage, "long");
   const totalPrice = getOfferPrice(offer);
   const offerCurrency = offer.price?.currency || currency;
   const priceText = formatCurrency(totalPrice, offerCurrency);
+  // Shown under every fare so the step-2 total is never a surprise.
+  const chargeNote = serviceCharge
+    ? `+ ${formatCurrency(serviceCharge.total, offerCurrency)} service charge`
+    : `Book with our team in ${offerCurrency}`;
   const seats = offer.numberOfBookableSeats;
   const detailsId = `offer-details-${offer.id}`;
   const firstSeg = offer.itineraries?.[0]?.segments?.[0];
@@ -296,7 +305,7 @@ export function OfferCard({
 
   return (
     <article
-      aria-label={`${carrierName}, ${priceText}`}
+      aria-label={`${carrierName}, ${priceText}, ${chargeNote}`}
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:border-[#1A73E8]/50 hover:shadow-raised"
     >
       {/* ---------- Phones (< sm): compact, whole card books ---------- */}
@@ -307,9 +316,12 @@ export function OfferCard({
           <p className="min-w-0 flex-1 truncate text-sm font-bold text-slate-900">
             {carrierName}
           </p>
-          <p className="shrink-0 text-lg font-extrabold leading-none text-slate-950 tabular-nums">
-            {priceText}
-          </p>
+          <div className="shrink-0 text-right">
+            <p className="text-lg font-extrabold leading-none text-slate-950 tabular-nums">
+              {priceText}
+            </p>
+            <p className="mt-1 text-xs font-medium text-slate-500 tabular-nums">{chargeNote}</p>
+          </div>
         </div>
 
         {/* Row 2: timeline per itinerary */}
@@ -335,13 +347,15 @@ export function OfferCard({
         {/* Row 3: chips + actions */}
         <div className="mt-2.5 flex items-center gap-1.5">
           <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
-              <Luggage
-                className="h-3.5 w-3.5 text-manzo-blue-ink"
-                aria-hidden="true"
-              />
-              {bagWeight > 0 ? `${bagWeight}kg bag` : "Cabin bag"}
-            </span>
+            {bagChip && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                <Luggage
+                  className="h-3.5 w-3.5 text-manzo-blue-ink"
+                  aria-hidden="true"
+                />
+                {bagChip}
+              </span>
+            )}
             {typeof seats === "number" && seats <= LOW_SEATS && (
               <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">
                 <span aria-hidden="true">{seats} left</span>
@@ -384,7 +398,7 @@ export function OfferCard({
                     </p>
                     <p className="text-xs text-slate-500">
                       {seg0?.carrierCode} {seg0?.number}
-                      {bagWeight > 0 && ` · ${bagWeight}kg checked`}
+                      {baggage.weightKg ? ` · ${baggage.weightKg}kg checked` : ""}
                     </p>
                   </div>
                 </div>
@@ -398,10 +412,11 @@ export function OfferCard({
 
         <div className="flex flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4 md:col-span-4 md:flex-col md:items-end md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <div className="md:text-right">
-            <p className="text-xs font-semibold text-slate-500">Total Fare</p>
+            <p className="text-xs font-semibold text-slate-500">Airfare</p>
             <p className="text-2xl font-extrabold text-slate-950 tabular-nums">
               {priceText}
             </p>
+            <p className="text-xs font-medium text-slate-500 tabular-nums">{chargeNote}</p>
             {typeof seats === "number" && (
               <p className="mt-0.5 text-xs font-semibold text-amber-700">
                 {seats} seats left at this fare
@@ -429,7 +444,7 @@ export function OfferCard({
           <SegmentDetails
             offer={offer}
             dictionaries={dictionaries}
-            bagWeight={bagWeight}
+            bagLabel={bagDetail}
           />
         </div>
       )}

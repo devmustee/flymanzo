@@ -114,7 +114,7 @@ export function PwaProvider() {
             <button
               type="button"
               onClick={handleInstall}
-              className="pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-manzo-blue px-3 py-2 text-xs font-bold text-white transition hover:bg-manzo-blue-dark"
+              className="pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-manzo-blue px-3 py-2 text-xs font-bold text-white transition hover:bg-manzo-blue-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install

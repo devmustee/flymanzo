@@ -1,4 +1,5 @@
 import type { FlightItinerary, FlightOffer, FlightSearchPayload } from "@/types/flight";
+import { SERVICE_CHARGE_PER_PASSENGER } from "@/lib/manzo-data";
 
 const ISO_DURATION_REGEX = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/i;
 
@@ -46,22 +47,53 @@ export function getOfferPrice(offer: FlightOffer): number {
   return Number.isFinite(num) ? num : Infinity;
 }
 
-export function getOfferCheckedBagWeight(offer: FlightOffer): number {
-  const firstTraveler = offer.travelerPricings?.[0];
-  const firstSegmentFare = firstTraveler?.fareDetailsBySegment?.[0];
-  const bags = firstSegmentFare?.includedCheckedBags;
-  if (!bags) return 0;
-  if (typeof bags.weight === "number" && Number.isFinite(bags.weight)) {
+export interface CheckedBaggage {
+  /** The fare says something about checked bags (even "none"). */
+  known: boolean;
+  /** At least one checked bag is included. */
+  included: boolean;
+  quantity?: number;
+  /** Only when the airline states a weight; never assumed. */
+  weightKg?: number;
+}
+
+/** Checked-bag allowance exactly as the fare states it: no assumed weights. */
+export function getOfferCheckedBaggage(offer: FlightOffer): CheckedBaggage {
+  const bags = offer.travelerPricings?.[0]?.fareDetailsBySegment?.[0]?.includedCheckedBags;
+  if (!bags) return { known: false, included: false };
+  const quantity = typeof bags.quantity === "number" && Number.isFinite(bags.quantity) ? bags.quantity : undefined;
+  let weightKg: number | undefined;
+  if (typeof bags.weight === "number" && Number.isFinite(bags.weight) && bags.weight > 0) {
     const unit = bags.weightUnit?.trim().toUpperCase();
-    if (unit === "LB" || unit === "LBS" || unit === "POUND" || unit === "POUNDS") {
-      return Math.round(bags.weight * 0.45359237);
-    }
-    return bags.weight;
+    weightKg =
+      unit === "LB" || unit === "LBS" || unit === "POUND" || unit === "POUNDS"
+        ? Math.round(bags.weight * 0.45359237)
+        : bags.weight;
   }
-  if (typeof bags.quantity === "number" && bags.quantity > 0) {
-    return bags.quantity * 23;
+  const known = quantity !== undefined || weightKg !== undefined || bags.weight === 0;
+  const included = (quantity ?? 0) > 0 || (weightKg ?? 0) > 0;
+  return { known, included, quantity, weightKg };
+}
+
+/** Stated checked-bag weight in kg, or 0 when the fare gives no weight. */
+export function getOfferCheckedBagWeight(offer: FlightOffer): number {
+  return getOfferCheckedBaggage(offer).weightKg ?? 0;
+}
+
+/**
+ * Human label for the allowance, or null when the fare doesn't say (show nothing rather than guess).
+ * `short` is for chips ("23kg bag", "1 checked bag"), long for detail rows ("23kg checked").
+ */
+export function formatCheckedBaggage(b: CheckedBaggage, style: "short" | "long" = "short"): string | null {
+  if (!b.known) return null;
+  if (!b.included) return "No checked bag";
+  const q = b.quantity && b.quantity > 1 ? b.quantity : undefined;
+  if (b.weightKg) {
+    if (q) return `${q} × ${b.weightKg}kg ${style === "short" ? "bags" : "checked"}`;
+    return style === "short" ? `${b.weightKg}kg bag` : `${b.weightKg}kg checked`;
   }
-  return 0;
+  const n = b.quantity ?? 1;
+  return `${n} checked ${n === 1 ? "bag" : "bags"}`;
 }
 
 export function getOfferDepartureMinutes(offer: FlightOffer): number {
@@ -86,12 +118,27 @@ export function extractAirlineCodes(offer: FlightOffer): string[] {
   return Array.from(codes);
 }
 
-export function getFlightClassSurcharge(
-  travelClass?: string,
-  passengerCount = 1
-): number {
-  const perPax = travelClass?.toUpperCase().includes("BUSINESS") ? 500000 : 100000;
-  return perPax * Math.max(1, passengerCount);
+export interface ServiceCharge {
+  currency: string;
+  perPassenger: number;
+  passengers: number;
+  total: number;
+}
+
+/**
+ * Manzo's service charge for a booking, or null when no approved amount exists for this currency
+ * (online payment must then be unavailable; never add a naira figure to a foreign-currency total).
+ */
+export function getServiceCharge(
+  travelClass: string | undefined,
+  passengerCount: number,
+  currency: string
+): ServiceCharge | null {
+  const rates = SERVICE_CHARGE_PER_PASSENGER[currency?.toUpperCase()];
+  if (!rates) return null;
+  const perPassenger = travelClass?.toUpperCase().includes("BUSINESS") ? rates.business : rates.standard;
+  const passengers = Math.max(1, passengerCount);
+  return { currency: currency.toUpperCase(), perPassenger, passengers, total: perPassenger * passengers };
 }
 
 export function formatCurrency(amount: number, currency = "NGN"): string {
@@ -122,15 +169,28 @@ export function formatTime(isoString?: string): string {
   });
 }
 
-export function formatShortDate(isoString?: string): string {
+const TRIP_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const TRIP_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * The one date format for trips: "Sun, 6 Dec" (day before month, as Nigerian travellers read it).
+ * Uses the date part exactly as written, which for flights is the airport's local date, so the
+ * viewer's own time zone can never shift it to the day before.
+ */
+export function formatTripDate(isoString?: string): string {
   if (!isoString) return "—";
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return isoString;
-  return d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoString);
+  if (!match) return isoString;
+  const [, y, m, d] = match.map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  // Reject impossible dates (e.g. 2026-02-29) instead of letting them roll into the next month.
+  if (date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return isoString;
+  return `${TRIP_WEEKDAYS[date.getUTCDay()]}, ${d} ${TRIP_MONTHS[m - 1]}`;
+}
+
+/** @deprecated Kept for existing callers; same output as `formatTripDate`. */
+export function formatShortDate(isoString?: string): string {
+  return formatTripDate(isoString);
 }
 
 export function getAirlineLogoUrl(iataCode?: string): string {
@@ -154,7 +214,7 @@ export function shiftISODate(iso: string, days: number): string {
 /** Rebuild the `/results` URL for a search payload (the same params the search widget writes). */
 export function buildResultsHref(
   payload: FlightSearchPayload,
-  overrides: { date?: string; returnDate?: string } = {}
+  overrides: { date?: string; returnDate?: string; currencyCode?: string } = {}
 ): string {
   const tripType = payload.tripType || (payload.flightSearch.length > 1 ? "round-trip" : "one-way");
   const params = new URLSearchParams({
@@ -164,7 +224,7 @@ export function buildResultsHref(
     infants: String(payload.passenger.infants),
     class: payload.passenger.travelClass,
     flexible: String(payload.flexible),
-    currency: payload.currencyCode,
+    currency: overrides.currencyCode || payload.currencyCode,
   });
   if (tripType === "multi-city") {
     params.set("legs", JSON.stringify(payload.flightSearch));
@@ -182,4 +242,26 @@ export function buildResultsHref(
 /** wa.me link with a prefilled message. */
 export function buildWhatsAppHref(baseHref: string, message: string): string {
   return `${baseHref}?text=${encodeURIComponent(message)}`;
+}
+
+/** WhatsApp text describing a chosen offer, so the travel desk can book the exact same flight. */
+export function describeOfferForWhatsApp(
+  offer: FlightOffer,
+  carriers: Record<string, string> | undefined,
+  passengerCount: number
+): string {
+  const legs = offer.itineraries
+    .map((it) => {
+      const a = it.segments[0];
+      const b = it.segments[it.segments.length - 1];
+      const carrier = a?.carrierCode ? carriers?.[a.carrierCode] || a.carrierCode : "";
+      return `${a?.departure?.iataCode}→${b?.arrival?.iataCode} ${formatTripDate(a?.departure?.at)} ${formatTime(
+        a?.departure?.at
+      )} ${carrier} ${[a?.carrierCode, a?.number].filter(Boolean).join(" ")}`.trim();
+    })
+    .join("; ");
+  return `Hello Manzo, I'd like to book this flight: ${legs}. Fare shown: ${formatCurrency(
+    getOfferPrice(offer),
+    offer.price?.currency || "NGN"
+  )} for ${passengerCount} passenger${passengerCount === 1 ? "" : "s"}.`;
 }

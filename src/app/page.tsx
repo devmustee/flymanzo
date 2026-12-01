@@ -62,7 +62,7 @@ export default function HomePage() {
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wide text-manzo-gold backdrop-blur-sm sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold tracking-wide text-manzo-gold backdrop-blur-sm sm:gap-2 sm:px-3.5 sm:py-1.5">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{HERO_COPY.badge}</span>
             </div>
@@ -170,7 +170,7 @@ export default function HomePage() {
                 <div className="hero-surface px-4 py-4 text-white sm:px-5 sm:py-5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
                         isIntl
                           ? "bg-manzo-amber/20 text-manzo-gold ring-1 ring-manzo-amber/30"
                           : "bg-white/10 text-slate-200 ring-1 ring-white/15"
@@ -178,7 +178,7 @@ export default function HomePage() {
                     >
                       {route.category}
                     </span>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                       Live GDS
                     </span>
                   </div>
@@ -254,7 +254,7 @@ export default function HomePage() {
                       })()}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold sm:gap-1.5 sm:px-2.5 sm:py-1 ${
                         service.status === "Live"
                           ? "bg-emerald-50 text-emerald-700"
                           : service.status === "Maintenance"
@@ -286,7 +286,7 @@ export default function HomePage() {
                 <div className="mt-4 border-t border-slate-100 pt-3 sm:mt-6 sm:pt-4">
                   <Link
                     href={service.href}
-                    className="inline-flex min-h-[40px] items-center gap-1 text-xs font-bold text-manzo-blue-ink transition hover:gap-2 sm:min-h-[44px] sm:gap-1.5 sm:text-sm sm:hover:gap-2.5"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-manzo-blue-ink transition hover:gap-2 sm:gap-1.5 sm:text-sm sm:hover:gap-2.5"
                   >
                     {service.cta}
                     <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -350,7 +350,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-base font-extrabold text-slate-900">{card.title}</h3>
                   {card.highlight && (
-                    <span className="shrink-0 rounded-full bg-manzo-tint-amber px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                    <span className="shrink-0 rounded-full bg-manzo-tint-amber px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-800">
                       Featured
                     </span>
                   )}
