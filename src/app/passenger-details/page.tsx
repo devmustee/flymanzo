@@ -32,6 +32,7 @@ import type {
   BookingSessionState,
   PassengerFormEntry,
 } from "@/types/flight";
+import { buttonClass } from "@/components/ui";
 
 function buildInitialPassengers(state: BookingSessionState): PassengerFormEntry[] {
   const counts = state.searchPayload?.passenger || {
@@ -138,7 +139,7 @@ const inputClass = (hasError: boolean) =>
   `min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-base md:text-sm font-medium text-slate-900 outline-none transition focus:bg-white ${
     hasError
       ? "border-red-400 bg-red-50/40 focus:border-red-500"
-      : "border-slate-200 bg-slate-50 focus:border-[#1A73E8]"
+      : "border-slate-200 bg-slate-50 focus:border-manzo-blue"
   }`;
 
 function Field({
@@ -158,7 +159,7 @@ function Field({
     <div data-field>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
       >
         {label}
         {required && " *"}
@@ -510,7 +511,7 @@ function PassengerDetailsContent() {
   const lastSeg = lastIt?.segments?.[lastIt.segments.length - 1];
 
   return (
-    <div className="min-h-dvh bg-[#F5F7FB] pb-28 pt-6 sm:pt-8 lg:pb-16">
+    <div className="min-h-dvh bg-surface-page pb-28 pt-6 sm:pt-8 lg:pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <BookingStepper currentStep={2} />
 
@@ -524,7 +525,7 @@ function PassengerDetailsContent() {
               aria-expanded={mobileSummaryOpen}
             >
               <div>
-                <p className="text-sm font-extrabold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900">
                   {firstSeg.departure.iataCode} → {lastSeg.arrival.iataCode} ·{" "}
                   <span className="text-manzo-blue-ink tabular-nums">
                     {formatCurrency(grandTotal, currency)}
@@ -563,7 +564,7 @@ function PassengerDetailsContent() {
                     {formatCurrency(surcharge, currency)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-slate-100 pt-2 font-extrabold text-slate-900">
+                <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900">
                   <span>Total Price</span>
                   <span className="tabular-nums">{formatCurrency(grandTotal, currency)}</span>
                 </div>
@@ -576,7 +577,7 @@ function PassengerDetailsContent() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-manzo-blue-ink"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-manzo-blue-ink"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to flight results
@@ -599,7 +600,7 @@ function PassengerDetailsContent() {
                 tabIndex={-1}
                 className="scroll-mt-[calc(var(--header-h,93px)+1rem)] rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-red-300 border border-red-200 bg-red-50 p-4 text-sm text-red-800"
               >
-                <p className="flex items-center gap-2 font-extrabold">
+                <p className="flex items-center gap-2 font-semibold">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   {errorSummary.length === 1
                     ? "One thing needs your attention"
@@ -651,18 +652,18 @@ function PassengerDetailsContent() {
                       className="flex min-h-[64px] w-full items-center gap-3 px-5 py-4 text-left sm:px-6"
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${
                           complete
                             ? "bg-emerald-50 text-emerald-600"
                             : needsAttention
                             ? "bg-red-50 text-red-600"
-                            : "bg-[#F3F7FF] text-manzo-blue-ink"
+                            : "bg-manzo-tint-blue text-manzo-blue-ink"
                         }`}
                       >
                         {complete ? <CheckCircle2 className="h-5 w-5" /> : idx + 1}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-base font-extrabold text-slate-900">
+                        <span className="block text-base font-semibold text-slate-900">
                           Passenger {idx + 1}{" "}
                           <span className="font-semibold text-slate-500">({pax.label})</span>
                         </span>
@@ -833,7 +834,7 @@ function PassengerDetailsContent() {
                               value={pax.phoneCode}
                               onChange={(e) => updatePassenger(idx, "phoneCode", e.target.value)}
                               aria-label="Country calling code"
-                              className="min-h-[46px] w-28 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-base md:text-xs font-semibold text-slate-900 outline-none focus:border-[#1A73E8]"
+                              className="min-h-[46px] w-28 shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-base md:text-xs font-semibold text-slate-900 outline-none focus:border-manzo-blue"
                             >
                               {PHONE_COUNTRY_CODES.map((c) => (
                                 <option key={c.code} value={c.code}>
@@ -884,7 +885,7 @@ function PassengerDetailsContent() {
                           <button
                             type="button"
                             onClick={() => goToNextPassenger(idx)}
-                            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#1A73E8] px-5 text-sm font-bold text-manzo-blue-ink transition hover:bg-[#F3F7FF] sm:w-auto"
+                            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-manzo-blue px-5 text-sm font-semibold text-manzo-blue-ink transition hover:bg-manzo-tint-blue sm:w-auto"
                           >
                             Next passenger
                             <ArrowRight className="h-4 w-4" />
@@ -901,7 +902,7 @@ function PassengerDetailsContent() {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
               <div className="mb-4 flex items-center gap-2">
                 <Shield className="h-5 w-5 text-manzo-blue-ink" />
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900">
                   Customize and safeguard your flight
                 </h2>
               </div>
@@ -913,7 +914,7 @@ function PassengerDetailsContent() {
                       key={extra.id}
                       className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
                         checked
-                          ? "border-[#1A73E8] bg-[#F3F7FF]"
+                          ? "border-manzo-blue bg-manzo-tint-blue"
                           : "border-slate-200 hover:border-slate-300"
                       }`}
                     >
@@ -924,7 +925,7 @@ function PassengerDetailsContent() {
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-manzo-blue-ink"
                       />
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{extra.label}</p>
+                        <p className="text-sm font-semibold text-slate-900">{extra.label}</p>
                         <p className="mt-0.5 text-xs text-slate-600">{extra.description}</p>
                       </div>
                     </label>
@@ -954,7 +955,7 @@ function PassengerDetailsContent() {
                     <Link
                       href="/terms-and-conditions"
                       target="_blank"
-                      className="font-bold text-manzo-blue-ink underline"
+                      className="font-semibold text-manzo-blue-ink underline"
                     >
                       Terms &amp; Conditions
                     </Link>
@@ -993,7 +994,7 @@ function PassengerDetailsContent() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-manzo-blue px-8 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-manzo-blue-dark disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className={buttonClass({ size: "lg", className: "shadow-raised" })}
                 >
                   {submitting ? (
                     <>
@@ -1014,18 +1015,18 @@ function PassengerDetailsContent() {
           {/* Right Column: Sticky Booking Summary */}
           <aside className="lg:col-span-4">
             <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h3 className="text-base font-extrabold text-slate-900">Booking Summary</h3>
+              <h3 className="text-base font-bold text-slate-900">Booking Summary</h3>
 
               {firstSeg && lastSeg && (
-                <div className="mt-4 rounded-xl bg-[#F3F7FF] p-4">
-                  <p className="text-base font-extrabold text-slate-900">
+                <div className="mt-4 rounded-xl bg-manzo-tint-blue p-4">
+                  <p className="text-base font-semibold text-slate-900">
                     {firstSeg.departure.iataCode} → {lastSeg.arrival.iataCode}
                   </p>
                   <p className="mt-1 text-xs font-medium text-slate-600">
                     {formatShortDate(firstSeg.departure.at)} ·{" "}
                     {formatTime(firstSeg.departure.at)} – {formatTime(lastSeg.arrival.at)}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-manzo-blue-ink">
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold text-manzo-blue-ink">
                     <span className="rounded bg-white px-2 py-0.5">{travelClass}</span>
                     <span className="rounded bg-white px-2 py-0.5">
                       {passengers.length}{" "}
@@ -1068,7 +1069,7 @@ function PassengerDetailsContent() {
 
               <div className="mt-4 border-t border-slate-200 pt-4">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Total Price
                   </span>
                   <span className="text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -1097,17 +1098,17 @@ function PassengerDetailsContent() {
           >
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Total Price
                 </p>
-                <p className="text-base font-extrabold text-slate-950 tabular-nums">
+                <p className="text-base font-bold text-slate-950 tabular-nums">
                   {formatCurrency(grandTotal, currency)}
                 </p>
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-300"
+                className={buttonClass()}
               >
                 {submitting ? (
                   <>

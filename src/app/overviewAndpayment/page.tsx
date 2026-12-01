@@ -35,6 +35,7 @@ import {
   parseDurationToMinutes,
 } from "@/lib/flight-utils";
 import type { BookingSessionState, FlightOffer } from "@/types/flight";
+import { buttonClass } from "@/components/ui";
 
 function OverviewPaymentContent() {
   const router = useRouter();
@@ -376,10 +377,10 @@ function OverviewPaymentContent() {
       role="alert"
       className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left outline-none"
     >
-      <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+      <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
         The airline updated this fare
       </p>
-      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-base font-extrabold tabular-nums">
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-base font-bold tabular-nums">
         <span className="text-slate-500 line-through decoration-2">
           {formatCurrency(priceChange.from, currency)}
         </span>
@@ -390,7 +391,7 @@ function OverviewPaymentContent() {
           {formatCurrency(priceChange.to, currency)}
         </span>
         <span
-          className={`text-sm font-bold ${
+          className={`text-sm font-semibold ${
             priceChange.to > priceChange.from
               ? "text-red-700"
               : "text-emerald-700"
@@ -412,7 +413,7 @@ function OverviewPaymentContent() {
           type="button"
           onClick={handlePayNow}
           disabled={processing}
-          className="pressable inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-4 text-sm font-bold text-white hover:bg-[#1256B8] disabled:bg-slate-400"
+          className={buttonClass({ className: "flex-1" })}
         >
           {processing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -427,7 +428,7 @@ function OverviewPaymentContent() {
               ? buildResultsHref(bookingState.searchPayload)
               : "/#flight-search"
           }
-          className="pressable inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"
+          className="pressable inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
         >
           Choose another flight
         </Link>
@@ -462,7 +463,7 @@ function OverviewPaymentContent() {
   const lastSeg = lastIt?.segments?.[lastIt.segments.length - 1];
 
   return (
-    <div className="min-h-dvh bg-[#F5F7FB] pb-28 pt-6 sm:pt-8 lg:pb-16">
+    <div className="min-h-dvh bg-surface-page pb-28 pt-6 sm:pt-8 lg:pb-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <BookingStepper currentStep={3} />
 
@@ -482,7 +483,7 @@ function OverviewPaymentContent() {
               aria-controls="mobile-trip-summary"
             >
               <div>
-                <p className="text-sm font-extrabold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900">
                   {firstSeg.departure.iataCode} → {lastSeg.arrival.iataCode} ·{" "}
                   <span className="text-manzo-blue-ink tabular-nums">
                     {formatCurrency(totalPayable, currency)}
@@ -533,7 +534,7 @@ function OverviewPaymentContent() {
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-slate-100 pt-2 font-extrabold text-slate-900">
+                <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900">
                   <span>Total Payable</span>
                   <span className="tabular-nums">
                     {formatCurrency(totalPayable, currency)}
@@ -553,7 +554,7 @@ function OverviewPaymentContent() {
                   Review Your Flight &amp; Passengers
                 </h1>
                 {(bookingState?.reservedId || reservedIdParam) && (
-                  <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-700">
+                  <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700">
                     Ref: {bookingState?.reservedId || reservedIdParam}
                   </span>
                 )}
@@ -566,7 +567,7 @@ function OverviewPaymentContent() {
                     className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold uppercase tracking-wider text-manzo-blue-ink">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-manzo-blue-ink">
                         {offer.itineraries.length === 2
                           ? idx === 0
                             ? "Outbound Flight"
@@ -589,7 +590,7 @@ function OverviewPaymentContent() {
                           className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
                         >
                           <div>
-                            <span className="font-extrabold text-slate-900">
+                            <span className="font-semibold text-slate-900">
                               {seg.departure.iataCode} → {seg.arrival.iataCode}
                             </span>
                             <span className="ml-2 text-xs font-medium text-slate-500">
@@ -610,7 +611,7 @@ function OverviewPaymentContent() {
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <User className="h-4 w-4 text-manzo-blue-ink" />
                 Travelers ({passengers.length})
               </h2>
@@ -621,7 +622,7 @@ function OverviewPaymentContent() {
                     className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                   >
                     <div>
-                      <p className="font-bold text-slate-900">
+                      <p className="font-semibold text-slate-900">
                         {[p.title, p.firstName, p.middleName, p.lastName]
                           .map((x) => x?.trim())
                           .filter(Boolean)
@@ -640,7 +641,7 @@ function OverviewPaymentContent() {
                       )}
                     </div>
                     {p.label?.trim() && (
-                      <span className="rounded-full bg-[#F3F7FF] px-2.5 py-0.5 text-xs font-bold text-manzo-blue-ink">
+                      <span className="rounded-full bg-manzo-tint-blue px-2.5 py-0.5 text-xs font-semibold text-manzo-blue-ink">
                         {p.label}
                       </span>
                     )}
@@ -653,7 +654,7 @@ function OverviewPaymentContent() {
           {/* Right: Payment Box */}
           <aside className="lg:col-span-4">
             <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900">
                 Payment Summary
               </h2>
 
@@ -690,7 +691,7 @@ function OverviewPaymentContent() {
 
               <div className="mt-4 border-t border-slate-200 pt-4">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Total Payable
                   </span>
                   <span className="text-2xl font-extrabold text-slate-950 tabular-nums">
@@ -711,7 +712,7 @@ function OverviewPaymentContent() {
                 type="button"
                 onClick={handlePayNow}
                 disabled={processing}
-                className="pressable mt-5 hidden w-full items-center justify-center gap-2 rounded-xl bg-manzo-blue px-6 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-manzo-blue-dark disabled:cursor-not-allowed disabled:bg-slate-400 lg:inline-flex"
+                className={buttonClass({ size: "lg", fullWidth: true, className: "mt-5 shadow-raised max-lg:hidden" })}
               >
                 {processing ? (
                   <>
@@ -740,7 +741,7 @@ function OverviewPaymentContent() {
                   Call or WhatsApp{" "}
                   <a
                     href={MANZO_CONTACT.phoneHref}
-                    className="font-bold text-manzo-blue-ink"
+                    className="font-semibold text-manzo-blue-ink"
                   >
                     {MANZO_CONTACT.phoneDisplay}
                   </a>
@@ -761,10 +762,10 @@ function OverviewPaymentContent() {
       >
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Payable
             </p>
-            <p className="text-base font-extrabold text-slate-950 tabular-nums">
+            <p className="text-base font-bold text-slate-950 tabular-nums">
               {formatCurrency(totalPayable, currency)}
             </p>
           </div>
@@ -772,7 +773,7 @@ function OverviewPaymentContent() {
             type="button"
             onClick={handlePayNow}
             disabled={processing}
-            className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-400"
+            className={buttonClass()}
           >
             {processing ? (
               <>

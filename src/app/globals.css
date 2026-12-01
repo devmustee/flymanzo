@@ -13,7 +13,6 @@
   --manzo-tint-blue: #f3f7ff;
   --manzo-tint-amber: #fff4e1;
   --manzo-tint-slate: #f1f4f9;
-  --manzo-footer: #070707;
 
   /* Surfaces & elevation */
   --surface-page: #f5f7fb;
@@ -28,7 +27,10 @@
   /* Radius system: controls 12px (rounded-xl), cards 16px (rounded-2xl), sheets/dialogs 24px
      (rounded-3xl). Small badges and code chips use 8px (rounded-lg). */
 
-  /* Fluid type scale. Phone sizes: H1 28/34, H2 22/28, body 15/24, caption 12/16 (text-xs). */
+  /* Type scale. Fluid: display, H1 28/34, H2 22/28, body 15/24 on phones.
+     Fixed: title 17/24 (card titles), label 13/18 (field labels), caption 12/16.
+     Weights: medium for body/UI, semibold for labels and titles, bold for headings and prices;
+     extrabold only for display/H1. */
   --text-display: clamp(1.875rem, 4.5vw + 0.5rem, 3.75rem);
   --text-h1: clamp(1.75rem, 2.2vw + 1.2rem, 3rem);
   --text-h2: clamp(1.375rem, 1.3vw + 1.05rem, 2.25rem);
@@ -47,7 +49,6 @@
   --color-manzo-tint-blue: var(--manzo-tint-blue);
   --color-manzo-tint-amber: var(--manzo-tint-amber);
   --color-manzo-tint-slate: var(--manzo-tint-slate);
-  --color-manzo-footer: var(--manzo-footer);
   --color-surface-page: var(--surface-page);
   --color-surface-card: var(--surface-card);
   --color-surface-muted: var(--surface-muted);
@@ -63,6 +64,13 @@
   --text-h2--line-height: 1.27;
   --text-body: var(--text-body);
   --text-body--line-height: 1.6;
+  /* Fixed UI sizes: card titles, field labels, captions (no smaller text anywhere). */
+  --text-title: 1.0625rem;
+  --text-title--line-height: 1.5rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
   --font-sans: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 

@@ -26,6 +26,7 @@ import type {
   FlightItinerary,
   FlightOffer,
 } from "@/types/flight";
+import { buttonClass } from "@/components/ui";
 
 interface OfferCardProps {
   offer: FlightOffer;
@@ -78,7 +79,7 @@ function AirlineLogo({
       ) : (
         <span
           aria-hidden="true"
-          className="font-mono text-xs font-extrabold tracking-tight text-manzo-blue-ink"
+          className="font-mono text-xs font-semibold tracking-tight text-manzo-blue-ink"
         >
           {code || "✈"}
         </span>
@@ -132,14 +133,14 @@ function Timeline({
   return (
     <div>
       {legLabel && (
-        <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
           {legLabel}
         </p>
       )}
       <div className="flex items-center gap-3">
         <div className="text-left">
           <p className={timeCls}>{formatTime(firstSeg?.departure?.at)}</p>
-          <p className="text-xs font-bold text-slate-500">
+          <p className="text-xs font-semibold text-slate-500">
             {firstSeg?.departure?.iataCode}
           </p>
         </div>
@@ -151,7 +152,7 @@ function Timeline({
             <Plane className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5 text-manzo-blue-ink" />
           </div>
           <span
-            className={`max-w-full truncate text-xs font-bold ${stops === 0 ? "text-emerald-700" : "text-amber-700"}`}
+            className={`max-w-full truncate text-xs font-semibold ${stops === 0 ? "text-emerald-700" : "text-amber-700"}`}
           >
             {stopText}
           </span>
@@ -160,12 +161,12 @@ function Timeline({
           <p className={timeCls}>
             {formatTime(lastSeg?.arrival?.at)}
             {dayOffset > 0 && (
-              <sup className="ml-0.5 text-xs font-extrabold text-amber-700">
+              <sup className="ml-0.5 text-xs font-semibold text-amber-700">
                 +{dayOffset}d
               </sup>
             )}
           </p>
-          <p className="text-xs font-bold text-slate-500">
+          <p className="text-xs font-semibold text-slate-500">
             {lastSeg?.arrival?.iataCode}
           </p>
         </div>
@@ -188,7 +189,7 @@ function SegmentDetails({
       <div className="space-y-4">
         {offer.itineraries.map((itinerary, itIdx) => (
           <div key={`exp-${offer.id}-${itIdx}`}>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               {offer.itineraries.length === 2
                 ? itIdx === 0
                   ? "Outbound"
@@ -213,7 +214,7 @@ function SegmentDetails({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs"
                   >
                     <div>
-                      <p className="font-bold text-slate-900">
+                      <p className="font-semibold text-slate-900">
                         {seg.departure.iataCode}{" "}
                         {seg.departure.terminal
                           ? `(Terminal ${seg.departure.terminal})`
@@ -306,18 +307,18 @@ export function OfferCard({
   return (
     <article
       aria-label={`${carrierName}, ${priceText}, ${chargeNote}`}
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:border-[#1A73E8]/50 hover:shadow-raised"
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:border-manzo-blue/50 hover:shadow-raised"
     >
       {/* ---------- Phones (< sm): compact, whole card books ---------- */}
       <div className="pressable relative p-3.5 sm:hidden">
         {/* Row 1: airline + price */}
         <div className="flex items-center gap-2.5">
           <AirlineLogo code={primaryCode} name={carrierName} size="sm" />
-          <p className="min-w-0 flex-1 truncate text-sm font-bold text-slate-900">
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
             {carrierName}
           </p>
           <div className="shrink-0 text-right">
-            <p className="text-lg font-extrabold leading-none text-slate-950 tabular-nums">
+            <p className="text-lg font-bold leading-none text-slate-950 tabular-nums">
               {priceText}
             </p>
             <p className="mt-1 text-xs font-medium text-slate-500 tabular-nums">{chargeNote}</p>
@@ -371,7 +372,7 @@ export function OfferCard({
             type="button"
             onClick={onSelect}
             aria-label={bookLabel}
-            className="-my-1 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#1A73E8] px-3 text-sm font-bold text-white after:absolute after:inset-0 after:content-['']"
+            className="-my-1 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-manzo-blue px-3 text-sm font-semibold text-white after:absolute after:inset-0 after:content-['']"
           >
             Book
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -393,7 +394,7 @@ export function OfferCard({
                 <div className="flex items-center gap-3">
                   <AirlineLogo code={segCode} name={carrierName} size="md" />
                   <div>
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900">
                       {dictionaries.carriers?.[segCode] || carrierName}
                     </p>
                     <p className="text-xs text-slate-500">
@@ -431,7 +432,7 @@ export function OfferCard({
               type="button"
               onClick={onSelect}
               aria-label={bookLabel}
-              className="pressable min-h-[44px] rounded-xl bg-manzo-blue px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-manzo-blue-dark"
+              className={buttonClass()}
             >
               Book Now
             </button>

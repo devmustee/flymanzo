@@ -317,7 +317,7 @@ export function MobileSheet({ open, onClose, title, children, snapPoints, footer
           </div>
 
           <div className="flex items-center justify-between border-b border-slate-100 py-2 pl-5 pr-3">
-            <h2 id={titleId} className="text-base font-extrabold text-slate-900">
+            <h2 id={titleId} className="text-base font-bold text-slate-900">
               {title}
             </h2>
             <button

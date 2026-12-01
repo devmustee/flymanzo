@@ -155,7 +155,7 @@ Each phase ships on its own and leaves the site better than it found it. Estimat
 >   - the sweep at 320 and 375 px over 11 routes found 0 overflow, 0 targets under 44 px and 0 text under 12 px (footer excluded; that's Phase 2).
 > - **Not done here:** a unit-test runner. The project has none yet, so the helpers were exercised with `tsx` one-offs; Phase 6 adds tests.
 
-### Phase 1: Design system v2 · ~2 days
+### Phase 1: Design system v2 · ~2 days · ✅ done 2026-12-01
 
 The aim is to make polish cheap: after this phase, every later change is a token or primitive edit, not a page hunt.
 
@@ -184,6 +184,16 @@ The aim is to make polish cheap: after this phase, every later change is a token
 - at most 10 raw hex colours left, all in photo overlays;
 - 3 font weights in use outside display headings;
 - every button on Home, Flights and checkout uses `Button`.
+
+> **What shipped:**
+> - **Colour:** all 169 raw hex classes now use tokens. The only literal hex left is the layout `themeColor` and the IATA logo fill. The existing `surface-page` and `border-subtle` tokens were reused instead of adding `manzo-canvas` / `manzo-line`. `#070707` and `--manzo-footer` are retired, so the footer is navy. `npm run check:colors` (`scripts/check-colors.mjs`) fails on any new `-[#hex]` class; it isn't wired into CI yet (Phase 6).
+> - **Type:** added the `text-title`, `text-label` and `text-caption` tokens. Weights now follow these rules: headings and prices bold, labels and buttons semibold, extrabold only for display/H1 and large prices. Counts: bold 71, extrabold 23, semibold 262, medium 11 (was 198 / 81 / 77 / 11). Bold is above the < 60 target; what remains is headings and prices.
+> - **Primitives:** `src/components/ui/index.tsx` has `Button`, `ButtonLink`, `ButtonAnchor` and `buttonClass` (primary, secondary, ghost, whatsapp, inverse, inverse-outline; md/lg), `chipClass`, `Badge`, `SectionHeader` and `Card`. Home and the six service/about pages use them; phone action rows are full-width stacks. `Price` and `Stat` move to Phase 3, next to the results card.
+> - **Verified:** lint, tsc and the production build pass. There is no horizontal overflow at 320 px on 9 routes.
+>
+> **Follow-ups closed the same day:**
+> - ~~checkout and results buttons~~ done: the pay, continue, results empty-state, filter-sheet, confirmation and session-missing buttons now use `buttonClass`. The compact phone "Book" stretched link, the filter icon button and the date strip stay custom on purpose;
+> - ~~spacing rhythm~~ done: content sections use `py-12 sm:py-20` (heroes keep `py-10 sm:py-16`), and the 25 large panels use `p-5` on phones and `sm:p-6`/`sm:p-8` above. Re-swept 13 routes at 320/375 px: no overflow, and no tap target under 44 px outside the footer (the inline "Need group or negotiated fares?" link got a 44 px hit area).
 
 ### Phase 2: Home, recomposed for a phone · ~2 days
 

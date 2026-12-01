@@ -6,9 +6,9 @@ import { MANZO_CONTACT } from "@/lib/manzo-data";
 
 export default function OfflinePage() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-[#F5F7FB] px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-card">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F3F7FF] text-manzo-blue-ink">
+    <div className="flex min-h-[70vh] items-center justify-center bg-surface-page px-4 py-16">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-card">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-manzo-tint-blue text-manzo-blue-ink">
           <WifiOff className="h-8 w-8" />
         </div>
 
@@ -24,7 +24,7 @@ export default function OfflinePage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="pressable inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1256B8]"
+            className="pressable inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-manzo-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-manzo-blue-dark"
           >
             <RefreshCw className="h-4 w-4" />
             Retry Connection
@@ -32,7 +32,7 @@ export default function OfflinePage() {
 
           <Link
             href="/"
-            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
           >
             Return to Home
           </Link>

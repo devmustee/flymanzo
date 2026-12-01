@@ -5,7 +5,7 @@ import { MANZO_CONTACT } from "@/lib/manzo-data";
 
 export function Footer() {
   return (
-    <footer className="bg-[#070707] text-white">
+    <footer className="bg-manzo-navy text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-white/10 pb-10 sm:gap-10 sm:pb-12 lg:grid-cols-6">
           {/* Brand & Contact Column */}
@@ -16,28 +16,28 @@ export function Footer() {
             >
               <ManzoNavLogo className="h-8 w-auto" />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#C5C5C5]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
               {MANZO_CONTACT.legalName} — One team. Every journey. Domestic and international
               flight bookings, travel support, group charters, and concierge travel services.
             </p>
 
-            <div className="mt-6 space-y-2.5 text-sm text-[#C5C5C5]">
+            <div className="mt-6 space-y-2.5 text-sm text-slate-300">
               <a
                 href={MANZO_CONTACT.phoneHref}
                 className="flex items-center gap-2.5 transition hover:text-white"
               >
-                <Phone className="h-4 w-4 shrink-0 text-[#ED9B0E]" />
+                <Phone className="h-4 w-4 shrink-0 text-manzo-amber" />
                 <span>{MANZO_CONTACT.phoneDisplay}</span>
               </a>
               <a
                 href={MANZO_CONTACT.emailHref}
                 className="flex items-center gap-2.5 transition hover:text-white"
               >
-                <Mail className="h-4 w-4 shrink-0 text-[#ED9B0E]" />
+                <Mail className="h-4 w-4 shrink-0 text-manzo-amber" />
                 <span>{MANZO_CONTACT.email}</span>
               </a>
               <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ED9B0E]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-manzo-amber" />
                 <span>
                   {MANZO_CONTACT.address}
                   <br />
@@ -52,7 +52,7 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Manzo Airline
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C5C5C5]">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
                 <Link href="/about" className="transition hover:text-white">
                   About Manzo
@@ -81,7 +81,7 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Manzo Group
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C5C5C5]">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
                 <Link href="/hotels" className="transition hover:text-white">
                   Hotels &amp; Stays
@@ -110,7 +110,7 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Business Solutions
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C5C5C5]">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
                 <Link href="/tours#group-charter" className="transition hover:text-white">
                   Corporate &amp; Group Travel
@@ -145,7 +145,7 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Business Partners
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#C5C5C5]">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>
                 <a
                   href={MANZO_CONTACT.affiliatePortalUrl}
@@ -184,14 +184,14 @@ export function Footer() {
             </div>
             <div>
               <p className="text-sm font-semibold text-white">{MANZO_CONTACT.certification}</p>
-              <p className="text-xs text-[#C5C5C5]">
+              <p className="text-xs text-slate-300">
                 Accredited travel agency — Ticket issuance &amp; global GDS access
               </p>
             </div>
           </div>
 
           <div className="flex flex-col items-start gap-2 md:items-end">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#C5C5C5]">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
               <span>Let&apos;s stay connected:</span>
               <a
                 href={MANZO_CONTACT.whatsappHref}

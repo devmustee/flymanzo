@@ -4,6 +4,7 @@ import { MessageCircle, Phone, Plane } from "lucide-react";
 import { FlightSearchWidget } from "@/components/FlightSearchWidget";
 import { FARE_NEGOTIATION_STEPS, MANZO_CONTACT, POPULAR_ROUTES } from "@/lib/manzo-data";
 import { getFutureDateString } from "@/lib/flight-utils";
+import { ButtonAnchor } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Flight Bookings & Fare Negotiation",
@@ -15,11 +16,11 @@ export default function FlightsPage() {
   const defaultSearchDate = getFutureDateString(7);
 
   return (
-    <div className="bg-[#F5F7FB] pb-20">
+    <div className="bg-surface-page pb-20">
       <section className="hero-surface pb-12 pt-10 text-white sm:pb-16 sm:pt-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FFE404]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-manzo-gold">
               <Plane className="h-3.5 w-3.5" />
               Flights
             </span>
@@ -40,7 +41,7 @@ export default function FlightsPage() {
 
       {/* Quick Route Searches */}
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <h2 className="text-h2 font-extrabold text-slate-900">
+        <h2 className="text-h2 font-bold text-slate-900">
           Popular Route Searches
         </h2>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,15 +49,15 @@ export default function FlightsPage() {
             <Link
               key={`${r.fromCode}-${r.toCode}`}
               href={`/results?tripType=one-way&from=${r.fromCode}&to=${r.toCode}&date=${defaultSearchDate}&adults=1&children=0&infants=0&class=ECONOMY&flexible=false&currency=NGN`}
-              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#1A73E8] hover:shadow-raised"
+              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-manzo-blue hover:shadow-raised"
             >
               <div>
-                <p className="text-sm font-extrabold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900">
                   {r.fromCity} ({r.fromCode}) → {r.toCity} ({r.toCode})
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500">{r.category}</p>
               </div>
-              <span className="rounded-xl bg-[#F3F7FF] px-3 py-1.5 text-xs font-bold text-manzo-blue-ink">
+              <span className="rounded-xl bg-manzo-tint-blue px-3 py-1.5 text-xs font-semibold text-manzo-blue-ink">
                 Search
               </span>
             </Link>
@@ -66,11 +67,11 @@ export default function FlightsPage() {
 
       {/* Fare Negotiation */}
       <section id="fare-negotiation" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card sm:p-10">
-          <span className="text-xs font-bold uppercase tracking-widest text-manzo-blue-ink">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+          <span className="text-xs font-semibold uppercase tracking-widest text-manzo-blue-ink">
             Let&apos;s Talk Numbers
           </span>
-          <h2 className="mt-2 text-h2 font-extrabold text-slate-900">
+          <h2 className="mt-2 text-h2 font-bold text-slate-900">
             The price you see is a starting point.
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
@@ -81,8 +82,8 @@ export default function FlightsPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {FARE_NEGOTIATION_STEPS.map((s) => (
-              <div key={s.step} className="rounded-2xl bg-[#F3F7FF] p-5">
-                <span className="text-xs font-extrabold text-manzo-blue-ink">
+              <div key={s.step} className="rounded-2xl bg-manzo-tint-blue p-5">
+                <span className="text-xs font-semibold text-manzo-blue-ink">
                   STEP {s.step}
                 </span>
                 <h3 className="mt-1 text-base font-bold text-slate-900">{s.title}</h3>
@@ -93,23 +94,20 @@ export default function FlightsPage() {
             ))}
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
+          <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+            <ButtonAnchor
               href={MANZO_CONTACT.phoneHref}
-              className="pressable inline-flex items-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-3 text-sm font-bold text-white"
             >
               <Phone className="h-4 w-4" />
               Call {MANZO_CONTACT.phoneDisplay}
-            </a>
-            <a
+            </ButtonAnchor>
+            <ButtonAnchor
               href={MANZO_CONTACT.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white"
+              variant="whatsapp"
             >
               <MessageCircle className="h-4 w-4" />
               Chat on WhatsApp
-            </a>
+            </ButtonAnchor>
           </div>
         </div>
       </section>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { CheckCircle2, FileCheck2, MessageCircle } from "lucide-react";
 import { MANZO_CONTACT } from "@/lib/manzo-data";
+import { ButtonAnchor, ButtonLink } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Visa & Travel Documents",
@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 
 export default function VisaPage() {
   return (
-    <div className="bg-[#F5F7FB] pb-20">
+    <div className="bg-surface-page pb-20">
       <section className="hero-surface py-10 text-white sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#FFE404]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-manzo-gold">
                 <FileCheck2 className="h-3.5 w-3.5" />
                 Visa &amp; Documents
               </span>
@@ -45,8 +45,8 @@ export default function VisaPage() {
       </section>
 
       <div className="mx-auto max-w-5xl px-4 pt-12 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card sm:p-10">
-          <h2 className="text-h2 font-extrabold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+          <h2 className="text-h2 font-bold text-slate-900">
             How our Visa &amp; Document Assistance works
           </h2>
           <p className="mt-2 text-sm text-slate-600">
@@ -68,24 +68,21 @@ export default function VisaPage() {
             ))}
           </ul>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
+          <div className="mt-8 grid gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+            <ButtonLink
               href="/contact?topic=Visa+and+travel+documents"
-              className="pressable rounded-xl bg-[#1A73E8] px-5 py-3 text-sm font-bold text-white"
             >
               Request Visa Guidance
-            </Link>
-            <a
+            </ButtonLink>
+            <ButtonAnchor
               href={`${MANZO_CONTACT.whatsappHref}?text=${encodeURIComponent(
                 "Hello Manzo, I need guidance on visa and travel documents for my upcoming trip."
               )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white"
+              variant="whatsapp"
             >
               <MessageCircle className="h-4 w-4" />
               Chat on WhatsApp
-            </a>
+            </ButtonAnchor>
           </div>
         </div>
       </div>

@@ -104,7 +104,7 @@ export function MobileBottomNav() {
             }`}
             style={{ transform: `translateX(${Math.max(0, activeIndex) * 100}%)` }}
           >
-            <span className="h-7 w-14 rounded-full bg-[#1A73E8]/12" />
+            <span className="h-7 w-14 rounded-full bg-manzo-blue/12" />
           </span>
 
           {items.map((item) => {
@@ -141,7 +141,7 @@ export function MobileBottomNav() {
                   {showDot && (
                     <span
                       aria-hidden="true"
-                      className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ED9B0E] ring-2 ring-white"
+                      className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-manzo-amber ring-2 ring-white"
                     />
                   )}
                 </span>
@@ -165,14 +165,14 @@ export function MobileBottomNav() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setServicesOpen(false)}
-                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition pressable hover:border-[#1A73E8]/40 hover:bg-[#F3F7FF]"
+                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition pressable hover:border-manzo-blue/40 hover:bg-manzo-tint-blue"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-manzo-blue-ink shadow-card">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{item.label}</p>
+                    <p className="text-sm font-semibold text-slate-900">{item.label}</p>
                     <p className="text-xs text-slate-500">{item.sub}</p>
                   </div>
                 </div>

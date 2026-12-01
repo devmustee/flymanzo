@@ -11,7 +11,7 @@ function Bar({ className }: { className: string }) {
 
 function Shell({ step, children }: { step?: 1 | 2 | 3; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#F5F7FB] pb-16 pt-6 sm:pt-8" role="status" aria-busy="true">
+    <div className="min-h-dvh bg-surface-page pb-16 pt-6 sm:pt-8" role="status" aria-busy="true">
       <span className="sr-only">Loading…</span>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {step && <BookingStepper currentStep={step} />}
@@ -117,7 +117,7 @@ export function CheckoutSkeleton({ step }: { step: 2 | 3 }) {
 export function ConfirmationSkeleton() {
   return (
     <Shell>
-      <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10">
+      <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 text-center sm:p-8">
         <Bar className="mx-auto h-16 w-16 rounded-full" />
         <Bar className="mx-auto mt-5 h-7 w-64 max-w-full" />
         <Bar className="mx-auto mt-3 h-4 w-80 max-w-full" />

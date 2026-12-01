@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function TermsAndConditionsPage() {
   return (
-    <div className="bg-[#F5F7FB] py-14 sm:py-16">
+    <div className="bg-surface-page py-14 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card sm:p-10">
-          <span className="text-xs font-bold uppercase tracking-widest text-manzo-blue-ink">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+          <span className="text-xs font-semibold uppercase tracking-widest text-manzo-blue-ink">
             Legal &amp; Booking Policy
           </span>
           <h1 className="mt-2 text-h1 font-extrabold tracking-tight text-slate-900">
@@ -42,7 +42,7 @@ export default function TermsAndConditionsPage() {
             ))}
           </div>
 
-          <div className="mt-10 rounded-2xl bg-[#F3F7FF] p-5 text-sm text-slate-700">
+          <div className="mt-10 rounded-2xl bg-manzo-tint-blue p-5 text-sm text-slate-700">
             <p className="font-semibold text-slate-900">
               By making payment or confirming a booking, you acknowledge that you have read,
               understood, and accepted these Terms and Conditions in full. These Terms form a
@@ -51,13 +51,13 @@ export default function TermsAndConditionsPage() {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href="/contact"
-                className="pressable min-h-[44px] rounded-xl bg-[#1A73E8] px-4 py-2 text-xs font-bold text-white"
+                className="pressable min-h-[44px] rounded-xl bg-manzo-blue px-4 py-2 text-xs font-semibold text-white"
               >
                 Contact Support
               </Link>
               <Link
                 href="/privacy-policy"
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800"
+                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800"
               >
                 Privacy Policy
               </Link>

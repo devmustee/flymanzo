@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#F5F7FB] py-14 sm:py-16">
+    <div className="bg-surface-page py-14 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card sm:p-10">
-          <span className="text-xs font-bold uppercase tracking-widest text-manzo-blue-ink">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+          <span className="text-xs font-semibold uppercase tracking-widest text-manzo-blue-ink">
             Privacy &amp; Data Protection
           </span>
           <h1 className="mt-2 text-h1 font-extrabold tracking-tight text-slate-900">
@@ -61,11 +61,11 @@ export default function PrivacyPolicyPage() {
               <h2 className="text-lg font-bold text-slate-900">4. Contact Us</h2>
               <p className="mt-2">
                 For any privacy or data protection questions, please contact{" "}
-                <a href={MANZO_CONTACT.emailHref} className="font-bold text-manzo-blue-ink">
+                <a href={MANZO_CONTACT.emailHref} className="font-semibold text-manzo-blue-ink">
                   {MANZO_CONTACT.email}
                 </a>{" "}
                 or visit our{" "}
-                <Link href="/contact" className="font-bold text-manzo-blue-ink underline">
+                <Link href="/contact" className="font-semibold text-manzo-blue-ink underline">
                   Contact page
                 </Link>
                 .

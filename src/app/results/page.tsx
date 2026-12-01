@@ -51,6 +51,7 @@ import type {
   FlightSearchResponse,
   TripType,
 } from "@/types/flight";
+import { buttonClass } from "@/components/ui";
 
 type SortKey = "best" | "cheapest" | "quickest" | "longest";
 
@@ -485,7 +486,7 @@ function ResultsContent() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F5F7FB] pb-16 pt-8">
+    <div className="min-h-dvh bg-surface-page pb-16 pt-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <BookingStepper currentStep={1} />
 
@@ -494,7 +495,7 @@ function ResultsContent() {
           <div className="fixed inset-x-0 top-[var(--header-h,93px)] z-30 translate-y-[calc(var(--header-offset,0px)*-1)] border-b transition-transform duration-200 ease-out motion-reduce:transition-none border-slate-200 bg-white/95 shadow-card backdrop-blur-md lg:hidden">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <p className="flex items-baseline gap-1 truncate pt-1.5 text-xs text-slate-600">
-                <strong className="text-sm font-extrabold text-slate-900">
+                <strong className="text-sm font-bold text-slate-900">
                   {tripType === "multi-city" ? "Multi-city" : `${from} → ${to}`}
                 </strong>
                 <span className="truncate">
@@ -520,9 +521,9 @@ function ResultsContent() {
                       type="button"
                       aria-pressed={sortBy === tab.id}
                       onClick={() => setSortBy(tab.id)}
-                      className={`pressable min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                      className={`pressable min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
                         sortBy === tab.id
-                          ? "bg-[#1A73E8] text-white"
+                          ? "bg-manzo-blue text-white"
                           : "text-slate-600 hover:bg-slate-100"
                       }`}
                     >
@@ -538,7 +539,7 @@ function ResultsContent() {
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   {activeFilterCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1A73E8] px-1 text-xs font-bold text-white tabular-nums">
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-manzo-blue px-1 text-xs font-semibold text-white tabular-nums">
                       {activeFilterCount}
                     </span>
                   )}
@@ -547,7 +548,7 @@ function ResultsContent() {
                   type="button"
                   onClick={openModifySearch}
                   aria-label="Modify search"
-                  className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0A192F] text-white"
+                  className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-manzo-navy text-white"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
@@ -562,13 +563,13 @@ function ResultsContent() {
           className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:flex-row sm:items-center"
         >
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-lg font-extrabold text-slate-900 sm:text-xl">
+            <div className="flex flex-wrap items-center gap-2 text-lg font-bold text-slate-900 sm:text-xl">
               <span>
                 {tripType === "multi-city"
                   ? "Multi-City Itinerary"
                   : `${from} → ${to}`}
               </span>
-              <span className="rounded-full bg-[#F3F7FF] px-2.5 py-0.5 text-xs font-bold text-manzo-blue-ink">
+              <span className="rounded-full bg-manzo-tint-blue px-2.5 py-0.5 text-xs font-semibold text-manzo-blue-ink">
                 {cabinClass.replace("_", " ")}
               </span>
             </div>
@@ -597,7 +598,7 @@ function ResultsContent() {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 lg:hidden"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
@@ -605,7 +606,7 @@ function ResultsContent() {
             <button
               type="button"
               onClick={() => setShowModify((prev) => !prev)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#0A192F] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-manzo-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
             >
               {showModify ? "Hide Search" : "Modify Search"}
             </button>
@@ -671,7 +672,7 @@ function ResultsContent() {
                       type="button"
                       aria-pressed={sortBy === tab.id}
                       onClick={() => setSortBy(tab.id)}
-                      className={`pressable min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
+                      className={`pressable min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:px-4 sm:text-sm ${
                         sortBy === tab.id
                           ? "bg-manzo-blue text-white shadow-card"
                           : "text-slate-600 hover:bg-slate-100"
@@ -711,7 +712,7 @@ function ResultsContent() {
                         prev.includes(0) ? prev.filter((s) => s !== 0) : [...prev, 0],
                       )
                     }
-                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       selectedStops.includes(0)
                         ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
@@ -725,7 +726,7 @@ function ResultsContent() {
                     type="button"
                     aria-pressed={minBagWeight > 0}
                     onClick={() => setMinBagWeight((w) => (w > 0 ? 0 : BAG_INCLUDED))}
-                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    className={`pressable inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       minBagWeight > 0
                         ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
                         : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
@@ -741,7 +742,7 @@ function ResultsContent() {
                     onClick={() =>
                       setSelectedAirlines((prev) => prev.filter((c) => c !== code))
                     }
-                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold text-manzo-blue-ink"
+                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-semibold text-manzo-blue-ink"
                   >
                     <span>{dictionaries.carriers?.[code] || code}</span>
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -754,7 +755,7 @@ function ResultsContent() {
                     onClick={() =>
                       setTimeWindow((prev) => prev.filter((t) => t !== slot))
                     }
-                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold capitalize text-manzo-blue-ink"
+                    className="pressable inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-semibold capitalize text-manzo-blue-ink"
                   >
                     <span>{slot}</span>
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -764,7 +765,7 @@ function ResultsContent() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="shrink-0 px-2 text-xs font-bold text-manzo-blue-ink hover:underline"
+                    className="shrink-0 px-2 text-xs font-semibold text-manzo-blue-ink hover:underline"
                   >
                     Clear all
                   </button>
@@ -795,7 +796,7 @@ function ResultsContent() {
             {!loading && error && (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-card sm:p-8"
+                className="rounded-2xl border border-red-200 bg-white p-5 text-center shadow-card sm:p-8"
               >
                 <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
                 <h3 className="mt-3 text-lg font-bold text-slate-900">
@@ -812,7 +813,7 @@ function ResultsContent() {
                   <button
                     type="button"
                     onClick={triggerRetry}
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white"
+                    className={buttonClass({ size: "lg" })}
                   >
                     <RefreshCw className="h-4 w-4" />
                     Try Again
@@ -821,7 +822,7 @@ function ResultsContent() {
                     href={whatsappSearchHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"
+                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                   >
                     <MessageCircle className="h-4 w-4 text-emerald-600" />
                     WhatsApp the travel desk
@@ -833,7 +834,7 @@ function ResultsContent() {
 
             {/* Empty: the search itself returned nothing */}
             {!loading && !error && offers.length === 0 && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-card sm:p-10">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-card sm:p-8">
                 <Plane className="mx-auto h-10 w-10 text-slate-400" />
                 <h3 className="mt-3 text-lg font-bold text-slate-900">
                   {tripType === "multi-city"
@@ -851,7 +852,7 @@ function ResultsContent() {
                     href={whatsappSearchHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white"
+                    className={buttonClass({ size: "lg" })}
                   >
                     <MessageCircle className="h-4 w-4" />
                     WhatsApp the travel desk
@@ -859,7 +860,7 @@ function ResultsContent() {
                   <button
                     type="button"
                     onClick={openModifySearch}
-                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50"
+                    className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                   >
                     <Pencil className="h-4 w-4" />
                     Change search
@@ -873,7 +874,7 @@ function ResultsContent() {
               !error &&
               offers.length > 0 &&
               filteredAndSorted.length === 0 && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-card sm:p-10">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-card sm:p-8">
                   <SlidersHorizontal className="mx-auto h-10 w-10 text-slate-400" />
                   <h3 className="mt-3 text-lg font-bold text-slate-900">
                     No flights match your filters
@@ -891,7 +892,7 @@ function ResultsContent() {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="pressable inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white"
+                      className={buttonClass({ size: "lg" })}
                     >
                       Show all {offers.length}{" "}
                       {offers.length === 1 ? "flight" : "flights"}
@@ -899,7 +900,7 @@ function ResultsContent() {
                     <button
                       type="button"
                       onClick={() => setMobileFiltersOpen(true)}
-                      className="pressable inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 lg:hidden"
+                      className="pressable inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 lg:hidden"
                     >
                       Adjust filters
                     </button>
@@ -942,7 +943,7 @@ function ResultsContent() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(false)}
-            className="pressable min-h-[48px] w-full rounded-xl bg-manzo-blue py-3 text-base font-bold text-white transition hover:bg-manzo-blue-dark"
+            className={buttonClass({ size: "lg", fullWidth: true })}
           >
             Show {filteredAndSorted.length}{" "}
             {filteredAndSorted.length === 1 ? "Flight" : "Flights"}
@@ -976,7 +977,7 @@ function NearbyDates({
 }) {
   return (
     <div className="mt-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
         Try nearby dates
       </p>
       <div className="no-scrollbar -mx-2 mt-2 flex gap-2 overflow-x-auto px-2 pb-1 sm:flex-wrap sm:justify-center">
@@ -984,7 +985,7 @@ function NearbyDates({
           <Link
             key={d.offset}
             href={d.href}
-            className="pressable flex min-h-[48px] shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 hover:border-[#1A73E8] hover:bg-[#F3F7FF]"
+            className="pressable flex min-h-[48px] shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 hover:border-manzo-blue hover:bg-manzo-tint-blue"
           >
             <span className="text-sm font-bold text-slate-900 tabular-nums">
               {formatDayLabel(d.date)}
@@ -1036,7 +1037,7 @@ function ResultsFilterPanel({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-slate-900">
+        <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-900">
           <Filter className="h-4 w-4 text-manzo-blue-ink" />
           Filters
         </h2>
@@ -1047,7 +1048,7 @@ function ResultsFilterPanel({
           <button
             type="button"
             onClick={onReset}
-            className="text-xs font-bold text-manzo-blue-ink hover:underline"
+            className="text-xs font-semibold text-manzo-blue-ink hover:underline"
           >
             Reset all
           </button>
@@ -1056,7 +1057,7 @@ function ResultsFilterPanel({
 
       {/* Stops */}
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Stops
         </h3>
         <div className="space-y-2">
@@ -1097,7 +1098,7 @@ function ResultsFilterPanel({
       {/* Airlines */}
       {availableAirlines.length > 0 && (
         <div className="border-t border-slate-100 pt-4">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Airlines
           </h3>
           <div className="space-y-2">
@@ -1136,7 +1137,7 @@ function ResultsFilterPanel({
 
       {/* Baggage Weight */}
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Checked Baggage
         </h3>
         <div className="space-y-2">
@@ -1171,7 +1172,7 @@ function ResultsFilterPanel({
 
       {/* Departure Time */}
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Departure Time
         </h3>
         <div className="space-y-2">

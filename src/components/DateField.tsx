@@ -197,14 +197,14 @@ function Calendar({ mode, start, end, min, max, activeField, onPick, layout, onE
       <div key={`${y}-${m}`} data-month={firstISO.slice(0, 7)} className={layout === "list" ? "scroll-mt-36 pb-5" : ""}>
         <h3
           id={captionId}
-          className={`text-sm font-extrabold text-slate-900 ${
+          className={`text-sm font-bold text-slate-900 ${
             layout === "list" ? "mb-2 px-4" : "mb-3 text-center"
           }`}
         >
           {MONTHS_LONG[m]} {y}
         </h3>
         {layout === "pager" && (
-          <div className="mb-1 grid grid-cols-7 text-center text-xs font-bold text-slate-500" aria-hidden="true">
+          <div className="mb-1 grid grid-cols-7 text-center text-xs font-semibold text-slate-500" aria-hidden="true">
             {WEEKDAY_INITIALS.map((w, i) => (
               <span key={i} className="py-1">
                 {w}
@@ -238,7 +238,7 @@ function Calendar({ mode, start, end, min, max, activeField, onPick, layout, onE
                 {showBand && (inRange || (isStart && iso === rangeStart) || iso === rangeEnd) && (
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-y-0 bg-[#1A73E8]/10 ${
+                    className={`absolute inset-y-0 bg-manzo-blue/10 ${
                       iso === rangeStart ? "left-1/2 right-0" : iso === rangeEnd ? "left-0 right-1/2" : "inset-x-0"
                     }`}
                   />
@@ -263,17 +263,17 @@ function Calendar({ mode, start, end, min, max, activeField, onPick, layout, onE
                     disabled
                       ? "cursor-not-allowed text-slate-300"
                       : isEdge
-                      ? "bg-[#1A73E8] font-bold text-white"
+                      ? "bg-manzo-blue font-bold text-white"
                       : isPreviewEnd
-                      ? "border-2 border-[#1A73E8] text-manzo-blue-ink"
+                      ? "border-2 border-manzo-blue text-manzo-blue-ink"
                       : inRange
-                      ? "text-[#0B3B91] hover:bg-[#1A73E8]/15"
+                      ? "text-manzo-blue-dark hover:bg-manzo-blue/15"
                       : "text-slate-800 hover:bg-slate-100"
                   }`}
                 >
                   {i + 1}
                   {isToday && !isEdge && (
-                    <span aria-hidden="true" className="absolute bottom-1 h-1 w-1 rounded-full bg-[#1A73E8]" />
+                    <span aria-hidden="true" className="absolute bottom-1 h-1 w-1 rounded-full bg-manzo-blue" />
                   )}
                 </button>
               </div>
@@ -337,7 +337,7 @@ interface DateTriggerProps {
 function DateTrigger({ id, label, value, expanded, buttonRef, onClick }: DateTriggerProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </label>
       <button
@@ -538,10 +538,10 @@ export function DateField({
             aria-pressed={active}
             onClick={() => setActiveField(field)}
             className={`pressable min-h-[52px] rounded-xl border px-3 py-1.5 text-left ${
-              active ? "border-[#1A73E8] bg-[#1A73E8]/5 ring-2 ring-[#1A73E8]/15" : "border-slate-200"
+              active ? "border-manzo-blue bg-manzo-blue/5 ring-2 ring-manzo-blue/15" : "border-slate-200"
             }`}
           >
-            <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
               {field === "start" ? startLabel : endLabel}
             </span>
             <span
@@ -622,7 +622,7 @@ export function DateField({
             <button
               type="button"
               onClick={() => close(false)}
-              className="pressable min-h-[48px] w-full rounded-xl bg-manzo-blue py-3 text-base font-bold text-white transition hover:bg-manzo-blue-dark"
+              className="pressable min-h-[48px] w-full rounded-xl bg-manzo-blue py-3 text-base font-semibold text-white transition hover:bg-manzo-blue-dark"
             >
               Done
             </button>
@@ -636,7 +636,7 @@ export function DateField({
               {prompt}
             </p>
           )}
-          <div className="-mx-4 mt-2 grid grid-cols-7 text-center text-xs font-bold text-slate-500" aria-hidden="true">
+          <div className="-mx-4 mt-2 grid grid-cols-7 text-center text-xs font-semibold text-slate-500" aria-hidden="true">
             {WEEKDAY_INITIALS.map((w, i) => (
               <span key={i}>{w}</span>
             ))}

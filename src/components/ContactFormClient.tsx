@@ -114,7 +114,7 @@ export function ContactFormClient({
         <div>
           <label
             htmlFor="contact-name"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
           >
             Your Name *
           </label>
@@ -127,7 +127,7 @@ export function ContactFormClient({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Full name"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-[#1A73E8] focus:bg-white focus:ring-4 focus:ring-[#1A73E8]/10"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-manzo-blue focus:bg-white focus:ring-4 focus:ring-manzo-blue/10"
           />
           {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
         </div>
@@ -135,7 +135,7 @@ export function ContactFormClient({
         <div>
           <label
             htmlFor="contact-email"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
           >
             Email Address *
           </label>
@@ -148,7 +148,7 @@ export function ContactFormClient({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-[#1A73E8] focus:bg-white focus:ring-4 focus:ring-[#1A73E8]/10"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-manzo-blue focus:bg-white focus:ring-4 focus:ring-manzo-blue/10"
           />
           {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
         </div>
@@ -158,7 +158,7 @@ export function ContactFormClient({
         <div>
           <label
             htmlFor="contact-phone"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
           >
             Phone Number (Optional)
           </label>
@@ -171,14 +171,14 @@ export function ContactFormClient({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+234 808 328 5012"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-[#1A73E8] focus:bg-white focus:ring-4 focus:ring-[#1A73E8]/10"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-manzo-blue focus:bg-white focus:ring-4 focus:ring-manzo-blue/10"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-topic"
-            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
           >
             What can we help with? *
           </label>
@@ -186,7 +186,7 @@ export function ContactFormClient({
             id="contact-topic"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-[#1A73E8] focus:bg-white focus:ring-4 focus:ring-[#1A73E8]/10"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-manzo-blue focus:bg-white focus:ring-4 focus:ring-manzo-blue/10"
           >
             <option value="">Select a topic</option>
             {CONTACT_TOPICS.map((t) => (
@@ -205,7 +205,7 @@ export function ContactFormClient({
         <div className="mb-1.5 flex items-center justify-between">
           <label
             htmlFor="contact-message"
-            className="block text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="block text-xs font-semibold uppercase tracking-wider text-slate-500"
           >
             Your Message *
           </label>
@@ -218,7 +218,7 @@ export function ContactFormClient({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your trip, booking reference, or question..."
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-[#1A73E8] focus:bg-white focus:ring-4 focus:ring-[#1A73E8]/10"
+          className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-base md:text-sm text-slate-900 outline-none transition focus:border-manzo-blue focus:bg-white focus:ring-4 focus:ring-manzo-blue/10"
         />
         {errors.message && (
           <p className="mt-1 text-xs text-red-600">{errors.message}</p>
@@ -242,7 +242,7 @@ export function ContactFormClient({
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-6 py-3.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8] disabled:bg-slate-400"
+        className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-manzo-blue px-6 py-3.5 text-sm font-semibold text-white shadow-card transition hover:bg-manzo-blue-dark disabled:bg-slate-400"
       >
         {status === "submitting" ? (
           <>
@@ -275,7 +275,7 @@ export function ContactFaqAccordion() {
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               aria-expanded={isOpen}
             >
-              <span className="text-sm font-bold text-slate-900 sm:text-base">
+              <span className="text-sm font-semibold text-slate-900 sm:text-base">
                 {faq.question}
               </span>
               <ChevronDown

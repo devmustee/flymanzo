@@ -202,7 +202,7 @@ function AirportInput({
     <div ref={containerRef} className="relative">
       <label
         htmlFor={id}
-        className="mb-1 hidden text-xs font-bold uppercase tracking-wider text-slate-500 md:block"
+        className="mb-1 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 md:block"
       >
         {label}
       </label>
@@ -215,7 +215,7 @@ function AirportInput({
         className="pressable flex min-h-[54px] w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 pr-12 text-left transition active:border-manzo-blue active:bg-white md:hidden"
       >
         {code ? (
-          <span className="inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-lg bg-manzo-tint-blue px-2 text-xs font-extrabold tracking-wider text-manzo-blue-ink tabular-nums">
+          <span className="inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-lg bg-manzo-tint-blue px-2 text-xs font-semibold tracking-wider text-manzo-blue-ink tabular-nums">
             {code}
           </span>
         ) : (
@@ -224,7 +224,7 @@ function AirportInput({
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
             {label}
           </span>
           <span
@@ -260,7 +260,7 @@ function AirportInput({
           className="w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
         />
         {code && (
-          <span className="ml-2 shrink-0 rounded-lg bg-manzo-tint-blue px-2 py-0.5 text-xs font-extrabold tracking-wider text-manzo-blue-ink tabular-nums">
+          <span className="ml-2 shrink-0 rounded-lg bg-manzo-tint-blue px-2 py-0.5 text-xs font-semibold tracking-wider text-manzo-blue-ink tabular-nums">
             {code}
           </span>
         )}
@@ -283,7 +283,7 @@ function AirportInput({
               <button
                 type="button"
                 onClick={() => selectAirport(airport)}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-[#F3F7FF]"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-manzo-tint-blue"
               >
                 <div className="min-w-0 pr-2">
                   <p className="truncate text-sm font-semibold text-slate-900">
@@ -291,7 +291,7 @@ function AirportInput({
                   </p>
                   <p className="truncate text-xs text-slate-500">{airport.Airport_name}</p>
                 </div>
-                <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-800">
+                <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-800">
                   {airport.IATA}
                 </span>
               </button>
@@ -307,7 +307,7 @@ function AirportInput({
         title={`Select ${label} Airport`}
       >
         <div className="space-y-4">
-          <div className="flex items-center rounded-xl border border-[#1A73E8] bg-slate-50 px-3.5 py-2.5 ring-4 ring-[#1A73E8]/10">
+          <div className="flex items-center rounded-xl border border-manzo-blue bg-slate-50 px-3.5 py-2.5 ring-4 ring-manzo-blue/10">
             <Search className="mr-2.5 h-4 w-4 shrink-0 text-manzo-blue-ink" />
             <input
               type="text"
@@ -345,7 +345,7 @@ function AirportInput({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
               {query.trim() ? "Matching Airports" : "Popular Airports"}
             </p>
             <div className="space-y-1.5">
@@ -354,15 +354,15 @@ function AirportInput({
                   key={`m-${airport.IATA}-${airport.Airport_name}`}
                   type="button"
                   onClick={() => selectAirport(airport)}
-                  className="flex min-h-[56px] w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left transition active:bg-[#F3F7FF]"
+                  className="flex min-h-[56px] w-full items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-left transition active:bg-manzo-tint-blue"
                 >
                   <div className="min-w-0 pr-3">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-slate-900">
                       {airport.Location_served}
                     </p>
                     <p className="truncate text-xs text-slate-500">{airport.Airport_name}</p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-extrabold text-manzo-blue-ink shadow-card">
+                  <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-manzo-blue-ink shadow-card">
                     {airport.IATA}
                   </span>
                 </button>
@@ -575,7 +575,7 @@ export function FlightSearchWidget({
       ].map((row) => (
         <div key={row.key} className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold text-slate-900">{row.label}</p>
+            <p className="text-sm font-semibold text-slate-900">{row.label}</p>
             <p className="text-xs text-slate-500">{row.sub}</p>
           </div>
           <div className="flex items-center gap-3">
@@ -588,11 +588,11 @@ export function FlightSearchWidget({
                 }))
               }
               aria-label={`Decrease ${row.label}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-base font-bold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-base font-semibold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
             >
               -
             </button>
-            <span className="w-5 text-center text-sm font-extrabold tabular-nums">
+            <span className="w-5 text-center text-sm font-bold tabular-nums">
               {passengers[row.key]}
             </span>
             <button
@@ -604,7 +604,7 @@ export function FlightSearchWidget({
                 }))
               }
               aria-label={`Increase ${row.label}`}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-base font-bold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-base font-semibold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200"
             >
               +
             </button>
@@ -615,7 +615,7 @@ export function FlightSearchWidget({
       <div className="border-t border-slate-100 pt-3">
         <label
           htmlFor="cabin-select-widget"
-          className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
         >
           Cabin Class
         </label>
@@ -623,7 +623,7 @@ export function FlightSearchWidget({
           id="cabin-select-widget"
           value={cabinClass}
           onChange={(e) => setCabinClass(e.target.value as CabinClass)}
-          className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base md:text-sm font-semibold text-slate-900 outline-none focus:border-[#1A73E8]"
+          className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base md:text-sm font-semibold text-slate-900 outline-none focus:border-manzo-blue"
         >
           <option value="ECONOMY">Economy</option>
           <option value="PREMIUM_ECONOMY">Premium Economy</option>
@@ -635,7 +635,7 @@ export function FlightSearchWidget({
       <button
         type="button"
         onClick={onDone}
-        className="pressable min-h-[44px] w-full rounded-xl bg-[#1A73E8] py-2.5 text-sm font-bold text-white"
+        className="pressable min-h-[44px] w-full rounded-xl bg-manzo-blue py-2.5 text-sm font-semibold text-white"
       >
         Done
       </button>
@@ -661,7 +661,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "flights"}
             onClick={() => setActiveTab("flights")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "flights"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -675,7 +675,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "manage"}
             onClick={() => setActiveTab("manage")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "manage"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -691,7 +691,7 @@ export function FlightSearchWidget({
             role="tab"
             aria-selected={activeTab === "checkin"}
             onClick={() => setActiveTab("checkin")}
-            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
+            className={`pressable inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:min-h-[44px] sm:px-4 sm:text-sm ${
               activeTab === "checkin"
                 ? "bg-manzo-blue text-white shadow-card"
                 : "text-slate-600 hover:text-slate-950"
@@ -732,7 +732,7 @@ export function FlightSearchWidget({
                 type="button"
                 aria-pressed={tripType === opt.id}
                 onClick={() => setTripType(opt.id)}
-                className={`pressable min-h-[44px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition sm:px-4 ${
+                className={`pressable min-h-[44px] rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-4 ${
                   tripType === opt.id
                     ? "bg-white text-manzo-navy shadow-card"
                     : "text-slate-600 hover:text-slate-950"
@@ -814,7 +814,7 @@ export function FlightSearchWidget({
                   tripType === "round-trip" ? "md:col-span-5 lg:col-span-3" : "md:col-span-6 lg:col-span-3"
                 }`}
               >
-                <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Travelers &amp; Class
                 </span>
                 <button
@@ -951,7 +951,7 @@ export function FlightSearchWidget({
                         },
                       ])
                     }
-                    className="pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#1A73E8]/30 bg-[#F3F7FF] px-3.5 py-2 text-xs font-bold text-manzo-blue-ink transition hover:bg-[#1A73E8] hover:text-white"
+                    className="pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-manzo-blue/30 bg-manzo-tint-blue px-3.5 py-2 text-xs font-semibold text-manzo-blue-ink transition hover:bg-manzo-blue hover:text-white"
                   >
                     <Plus className="h-4 w-4" />
                     Add flight
@@ -984,14 +984,14 @@ export function FlightSearchWidget({
 
           <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
             <p className="text-center text-xs text-slate-500 sm:text-left">
-              Live fares in <span className="font-bold text-slate-700">{currency}</span> ·{" "}
-              <Link href="/contact" className="font-semibold text-manzo-blue-ink hover:underline">
+              Live fares in <span className="font-semibold text-slate-700">{currency}</span> ·{" "}
+              <Link href="/contact" className="-my-3.5 inline-block py-3.5 font-semibold text-manzo-blue-ink hover:underline">
                 Need group or negotiated fares?
               </Link>
             </p>
             <button
               type="submit"
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-manzo-blue px-7 py-3.5 text-sm font-bold text-white shadow-raised shadow-manzo-blue/25 transition hover:bg-manzo-blue-dark pressable sm:min-h-[48px] sm:w-auto"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-manzo-blue px-7 py-3.5 text-sm font-semibold text-white shadow-raised shadow-manzo-blue/25 transition hover:bg-manzo-blue-dark pressable sm:min-h-[48px] sm:w-auto"
             >
               <Search className="h-4 w-4" />
               Search Flights
@@ -1002,7 +1002,7 @@ export function FlightSearchWidget({
 
       {/* Tab 2: Manage Booking */}
       {activeTab === "manage" && (
-        <div className="rounded-2xl bg-[#F3F7FF] p-5 sm:p-6">
+        <div className="rounded-2xl bg-manzo-tint-blue p-5 sm:p-6">
           <h3 className="text-base font-bold text-slate-900">
             Need to modify, cancel, or check an existing booking?
           </h3>
@@ -1016,7 +1016,7 @@ export function FlightSearchWidget({
               value={bookingRef}
               onChange={(e) => setBookingRef(e.target.value.toUpperCase())}
               placeholder="Booking reference (e.g. MNZ-12345)"
-              className="min-h-[46px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-base md:text-sm font-semibold text-slate-900 outline-none focus:border-[#1A73E8]"
+              className="min-h-[46px] flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-base md:text-sm font-semibold text-slate-900 outline-none focus:border-manzo-blue"
             />
             <a
               href={`${MANZO_CONTACT.whatsappHref}?text=${encodeURIComponent(
@@ -1026,7 +1026,7 @@ export function FlightSearchWidget({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
             >
               <MessageCircle className="h-4 w-4" />
               WhatsApp Support
@@ -1035,7 +1035,7 @@ export function FlightSearchWidget({
               href={`/contact?topic=Existing+booking${
                 bookingRef ? `&ref=${encodeURIComponent(bookingRef)}` : ""
               }`}
-              className="pressable inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#1A73E8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1256B8]"
+              className="pressable inline-flex min-h-[46px] items-center justify-center rounded-xl bg-manzo-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-manzo-blue-dark"
             >
               Submit Request
             </Link>
@@ -1045,7 +1045,7 @@ export function FlightSearchWidget({
 
       {/* Tab 3: Check-in Guidance */}
       {activeTab === "checkin" && (
-        <div className="rounded-2xl bg-[#FFF4E1] p-5 sm:p-6">
+        <div className="rounded-2xl bg-manzo-tint-amber p-5 sm:p-6">
           <h3 className="text-base font-bold text-slate-900">Airport Check-in Guidelines</h3>
           <p className="mt-1.5 text-sm text-slate-700">
             Check-in opens <strong>3 hours before international</strong> flights and{" "}
@@ -1055,7 +1055,7 @@ export function FlightSearchWidget({
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/terms-and-conditions"
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-card transition hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-card transition hover:bg-slate-50"
             >
               View Ticket &amp; Baggage Terms
             </Link>
@@ -1063,9 +1063,9 @@ export function FlightSearchWidget({
               href={MANZO_CONTACT.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0A192F] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-manzo-navy px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[#ED9B0E]" />
+              <MessageCircle className="h-3.5 w-3.5 text-manzo-amber" />
               Need Check-in Help? Chat on WhatsApp
             </a>
           </div>

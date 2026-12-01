@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, Mail, MessageCircle, Phone, Plane } from "lucide-react";
 import { MANZO_CONTACT } from "@/lib/manzo-data";
 import { BoardingPass } from "./BoardingPass";
+import { buttonClass } from "@/components/ui";
 
 function Actions({ className = "" }: { className?: string }) {
   return (
@@ -9,7 +10,7 @@ function Actions({ className = "" }: { className?: string }) {
       <div className={`flex flex-wrap items-center justify-center gap-3 ${className}`}>
         <Link
           href="/"
-          className="pressable inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#1A73E8] px-6 text-sm font-bold text-white transition hover:bg-[#1256B8]"
+          className={buttonClass({ size: "lg" })}
         >
           <Plane className="h-4 w-4" />
           Return Home
@@ -18,7 +19,7 @@ function Actions({ className = "" }: { className?: string }) {
           href={MANZO_CONTACT.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="pressable inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+          className={buttonClass({ variant: "secondary", size: "lg" })}
         >
           <MessageCircle className="h-4 w-4 text-emerald-600" />
           WhatsApp Support
@@ -50,7 +51,7 @@ export default async function BookingConfirmationPage({
 
   // Shown when this tab has no saved itinerary (e.g. the link was opened elsewhere).
   const fallback = (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-card sm:p-10">
+    <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-card sm:p-8">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
         <CheckCircle2 className="h-9 w-9" />
       </div>
@@ -61,15 +62,15 @@ export default async function BookingConfirmationPage({
         confirmation details will be sent to your registered email, SMS, or WhatsApp.
       </p>
 
-      <div className="mt-6 rounded-2xl bg-[#F3F7FF] p-5 text-left text-sm">
+      <div className="mt-6 rounded-2xl bg-manzo-tint-blue p-5 text-left text-sm">
         <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
           <span className="font-semibold text-slate-600">Ticket Issue ID</span>
-          <span className="font-extrabold text-slate-900">{issueId}</span>
+          <span className="font-semibold text-slate-900">{issueId}</span>
         </div>
         {reference && (
           <div className="flex items-center justify-between pt-3">
             <span className="font-semibold text-slate-600">Payment Reference</span>
-            <span className="font-bold text-slate-900">{reference}</span>
+            <span className="font-semibold text-slate-900">{reference}</span>
           </div>
         )}
       </div>
@@ -79,7 +80,7 @@ export default async function BookingConfirmationPage({
   );
 
   return (
-    <div className="min-h-[70vh] bg-[#F5F7FB] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+    <div className="min-h-[70vh] bg-surface-page px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
       <BoardingPass
         issueId={issueId}
         reference={reference}

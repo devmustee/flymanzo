@@ -6,6 +6,7 @@ import { formatShortDate as formatDayLabel } from "@/components/DateField";
 import { formatCurrency, formatDurationMinutes, formatTime } from "@/lib/flight-utils";
 import { loadConfirmation, type ConfirmationSnapshot } from "@/lib/confirmation";
 import { MANZO_CONTACT } from "@/lib/manzo-data";
+import { buttonClass } from "@/components/ui";
 
 const dayOf = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? formatDayLabel(iso.slice(0, 10)) : "");
 
@@ -28,7 +29,7 @@ function CopyChip({ label, value, mono }: { label: string; value: string; mono?:
       className="pressable group flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left hover:bg-slate-50"
     >
       <span className="min-w-0">
-        <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">{label}</span>
+        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</span>
         <span
           className={`block truncate text-slate-950 ${
             mono ? "font-mono text-2xl font-bold tracking-[0.2em]" : "text-sm font-bold"
@@ -38,7 +39,7 @@ function CopyChip({ label, value, mono }: { label: string; value: string; mono?:
         </span>
       </span>
       <span
-        className={`inline-flex shrink-0 items-center gap-1 text-xs font-bold ${
+        className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold ${
           copied ? "text-emerald-700" : "text-manzo-blue-ink"
         }`}
         aria-live="polite"
@@ -121,7 +122,7 @@ export function BoardingPass({
     <div className="mx-auto max-w-md">
       <div className="flex items-center justify-center gap-2 text-emerald-700">
         <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-        <p className="text-sm font-extrabold">Payment received · Tickets issued</p>
+        <p className="text-sm font-semibold">Payment received · Tickets issued</p>
       </div>
       <h1 className="mt-2 text-center text-h1 font-extrabold text-slate-900">You&apos;re booked</h1>
 
@@ -132,8 +133,8 @@ export function BoardingPass({
       >
         {/* Header strip */}
         <div className="hero-surface flex items-center justify-between px-5 py-4 text-white">
-          <p className="text-sm font-extrabold tracking-wide">FLY MANZO</p>
-          <span className="rounded-lg bg-emerald-400/15 px-2 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-300/30">
+          <p className="text-sm font-semibold tracking-wide">FLY MANZO</p>
+          <span className="rounded-lg bg-emerald-400/15 px-2 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-300/30">
             Ticketed
           </span>
         </div>
@@ -146,13 +147,13 @@ export function BoardingPass({
               <p className="mt-1 text-xs font-semibold text-slate-500">{dayOf(first?.departAt)}</p>
             </div>
             <div className="flex flex-1 flex-col items-center px-1 text-manzo-blue-ink">
-              <div className="relative h-px w-full border-t-2 border-dashed border-[#1A73E8]/40">
+              <div className="relative h-px w-full border-t-2 border-dashed border-manzo-blue/40">
                 <Plane
                   className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5"
                   aria-hidden="true"
                 />
               </div>
-              {isReturn && <p className="mt-2 text-xs font-bold text-slate-500">Return</p>}
+              {isReturn && <p className="mt-2 text-xs font-semibold text-slate-500">Return</p>}
             </div>
             <div className="text-right">
               <p className="font-mono text-4xl font-bold tracking-tight text-slate-950">{routeTo}</p>
@@ -166,7 +167,7 @@ export function BoardingPass({
           <ul className="mt-5 space-y-2.5">
             {snap.itineraries.map((it, i) => (
               <li key={i} className="rounded-xl bg-slate-50 px-3.5 py-3">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                   <span>
                     {snap.itineraries.length === 1
                       ? "Flight"
@@ -183,7 +184,7 @@ export function BoardingPass({
                     {it.flightNumber ? ` ${it.flightNumber}` : ""}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-sm font-extrabold text-slate-900 tabular-nums">
+                <div className="mt-1 flex items-center justify-between text-sm font-bold text-slate-900 tabular-nums">
                   <span>
                     {formatTime(it.departAt)} {it.from}
                   </span>
@@ -202,8 +203,8 @@ export function BoardingPass({
 
         {/* Perforation */}
         <div className="relative" aria-hidden="true">
-          <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#F5F7FB] ring-1 ring-slate-200" />
-          <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#F5F7FB] ring-1 ring-slate-200" />
+          <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-surface-page ring-1 ring-slate-200" />
+          <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-surface-page ring-1 ring-slate-200" />
           <div className="mx-5 border-t-2 border-dashed border-slate-200" />
         </div>
 
@@ -216,12 +217,12 @@ export function BoardingPass({
 
           {snap.passengers.length > 0 && (
             <div className="px-3 py-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 {snap.passengers.length === 1 ? "Passenger" : "Passengers"}
               </p>
               <ul className="mt-1 space-y-0.5">
                 {snap.passengers.map((name, i) => (
-                  <li key={i} className="text-sm font-bold uppercase tracking-wide text-slate-900">
+                  <li key={i} className="text-sm font-semibold uppercase tracking-wide text-slate-900">
                     {name}
                   </li>
                 ))}
@@ -232,14 +233,14 @@ export function BoardingPass({
           <div className="flex items-end justify-between px-3 py-2">
             {snap.cabin && (
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Cabin</p>
-                <p className="text-sm font-bold text-slate-900">{snap.cabin.replace("_", " ")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Cabin</p>
+                <p className="text-sm font-semibold text-slate-900">{snap.cabin.replace("_", " ")}</p>
               </div>
             )}
             {typeof snap.totalPaid === "number" && Number.isFinite(snap.totalPaid) && (
               <div className="text-right">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Total paid</p>
-                <p className="text-sm font-extrabold text-slate-900 tabular-nums">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total paid</p>
+                <p className="text-sm font-bold text-slate-900 tabular-nums">
                   {formatCurrency(snap.totalPaid, snap.currency)}
                 </p>
               </div>
@@ -252,7 +253,7 @@ export function BoardingPass({
         <button
           type="button"
           onClick={share}
-          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-manzo-blue/30 bg-white px-4 text-sm font-bold text-manzo-blue-ink hover:bg-manzo-tint-blue"
+          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-manzo-blue/30 bg-white px-4 text-sm font-semibold text-manzo-blue-ink hover:bg-manzo-tint-blue"
         >
           {shared === "copied" ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
           {canShare ? "Share trip details" : shared === "copied" ? "Trip details copied" : "Copy trip details"}
@@ -260,7 +261,7 @@ export function BoardingPass({
         <button
           type="button"
           onClick={() => window.print()}
-          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"
+          className={buttonClass({ variant: "secondary", size: "lg" })}
         >
           <Printer className="h-4 w-4 text-slate-600" />
           Print / Save PDF
