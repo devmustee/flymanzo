@@ -1,0 +1,378 @@
+"use client";
+
+import React from "react";
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Luggage,
+  Plane,
+} from "lucide-react";
+import {
+  formatCurrency,
+  formatDurationMinutes,
+  formatShortDate,
+  formatTime,
+  getAirlineLogoUrl,
+  getItineraryStops,
+  getOfferCheckedBagWeight,
+  getOfferPrice,
+  parseDurationToMinutes,
+} from "@/lib/flight-utils";
+import type {
+  FlightDictionaries,
+  FlightItinerary,
+  FlightOffer,
+} from "@/types/flight";
+
+interface OfferCardProps {
+  offer: FlightOffer;
+  dictionaries: FlightDictionaries;
+  currency: string;
+  expanded: boolean;
+  onToggleDetails: () => void;
+  onSelect: () => void;
+}
+
+/** Seats-left nudges only matter when they're genuinely low. */
+const LOW_SEATS = 5;
+
+function stopsLabel(stops: number) {
+  return stops === 0
+    ? "Non-stop"
+    : `${stops} ${stops === 1 ? "stop" : "stops"}`;
+}
+
+function AirlineLogo({
+  code,
+  name,
+  size,
+}: {
+  code: string;
+  name: string;
+  size: "sm" | "md";
+}) {
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden border border-slate-100 bg-slate-50 p-1 ${
+        size === "sm" ? "h-8 w-8 rounded-lg" : "h-10 w-10 rounded-xl"
+      }`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={getAirlineLogoUrl(code)}
+        alt=""
+        aria-hidden="true"
+        title={name}
+        loading="lazy"
+        className="h-full w-full object-contain"
+        onError={(e) => {
+          (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+        }}
+      />
+    </div>
+  );
+}
+
+/** `08:00 LOS ──✈── 09:15 ABV` with duration above and stops below the line. */
+function Timeline({
+  itinerary,
+  dense,
+}: {
+  itinerary: FlightItinerary;
+  dense?: boolean;
+}) {
+  const firstSeg = itinerary.segments[0];
+  const lastSeg = itinerary.segments[itinerary.segments.length - 1];
+  const stops = getItineraryStops(itinerary);
+  const duration = formatDurationMinutes(
+    parseDurationToMinutes(itinerary.duration),
+  );
+  const timeCls = dense
+    ? "text-base font-extrabold leading-tight text-slate-900 tabular-nums"
+    : "text-lg font-extrabold text-slate-900 tabular-nums";
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="text-left">
+        <p className={timeCls}>{formatTime(firstSeg?.departure?.at)}</p>
+        <p className="text-xs font-bold text-slate-500">
+          {firstSeg?.departure?.iataCode}
+        </p>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col items-center">
+        <span className="text-xs font-semibold text-slate-500 tabular-nums">
+          {duration}
+        </span>
+        <div className="relative my-1 h-px w-full bg-slate-300">
+          <Plane className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5 text-manzo-blue-ink" />
+        </div>
+        <span
+          className={`text-xs font-bold ${stops === 0 ? "text-emerald-700" : "text-amber-700"}`}
+        >
+          {stopsLabel(stops)}
+        </span>
+      </div>
+      <div className="text-right">
+        <p className={timeCls}>{formatTime(lastSeg?.arrival?.at)}</p>
+        <p className="text-xs font-bold text-slate-500">
+          {lastSeg?.arrival?.iataCode}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SegmentDetails({
+  offer,
+  dictionaries,
+  bagWeight,
+}: {
+  offer: FlightOffer;
+  dictionaries: FlightDictionaries;
+  bagWeight: number;
+}) {
+  return (
+    <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-6">
+      <div className="space-y-4">
+        {offer.itineraries.map((itinerary, itIdx) => (
+          <div key={`exp-${offer.id}-${itIdx}`}>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+              {offer.itineraries.length === 2
+                ? itIdx === 0
+                  ? "Outbound"
+                  : "Return"
+                : offer.itineraries.length === 1
+                  ? "Flight"
+                  : `Flight ${itIdx + 1}`}{" "}
+              ·{" "}
+              {formatDurationMinutes(
+                parseDurationToMinutes(itinerary.duration),
+              )}
+            </p>
+            <div className="space-y-2.5">
+              {itinerary.segments.map((seg) => {
+                const aircraftName = seg.aircraft?.code
+                  ? dictionaries.aircraft?.[seg.aircraft.code] ||
+                    seg.aircraft.code
+                  : "";
+                return (
+                  <div
+                    key={seg.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {seg.departure.iataCode}{" "}
+                        {seg.departure.terminal
+                          ? `(Terminal ${seg.departure.terminal})`
+                          : ""}{" "}
+                        → {seg.arrival.iataCode}{" "}
+                        {seg.arrival.terminal
+                          ? `(Terminal ${seg.arrival.terminal})`
+                          : ""}
+                      </p>
+                      <p className="mt-0.5 text-slate-500">
+                        {formatShortDate(seg.departure.at)} ·{" "}
+                        {formatTime(seg.departure.at)} –{" "}
+                        {formatTime(seg.arrival.at)} ·{" "}
+                        {dictionaries.carriers?.[seg.carrierCode] ||
+                          seg.carrierCode}{" "}
+                        {seg.carrierCode}
+                        {seg.number}
+                        {aircraftName ? ` · ${aircraftName}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                      <Luggage className="h-3.5 w-3.5 text-manzo-blue-ink" />
+                      <span>
+                        {bagWeight > 0
+                          ? `${bagWeight}kg checked`
+                          : "Standard cabin bag"}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function OfferCard({
+  offer,
+  dictionaries,
+  currency,
+  expanded,
+  onToggleDetails,
+  onSelect,
+}: OfferCardProps) {
+  const primaryCode =
+    offer.validatingAirlineCodes?.[0] ||
+    offer.itineraries?.[0]?.segments?.[0]?.carrierCode ||
+    "";
+  const carrierName = dictionaries.carriers?.[primaryCode] || primaryCode;
+  const bagWeight = getOfferCheckedBagWeight(offer);
+  const totalPrice = getOfferPrice(offer);
+  const offerCurrency = offer.price?.currency || currency;
+  const priceText = formatCurrency(totalPrice, offerCurrency);
+  const seats = offer.numberOfBookableSeats;
+  const detailsId = `offer-details-${offer.id}`;
+  const firstSeg = offer.itineraries?.[0]?.segments?.[0];
+  const lastIt = offer.itineraries?.[offer.itineraries.length - 1];
+  const lastSeg = lastIt?.segments?.[lastIt.segments.length - 1];
+  const bookLabel = `Book ${carrierName} ${firstSeg?.departure?.iataCode ?? ""} to ${
+    offer.itineraries.length === 2
+      ? (lastIt?.segments?.[0]?.departure?.iataCode ?? "")
+      : (lastSeg?.arrival?.iataCode ?? "")
+  }, departing ${formatTime(firstSeg?.departure?.at)}, ${priceText}`;
+
+  const detailsButton = (className: string) => (
+    <button
+      type="button"
+      onClick={onToggleDetails}
+      aria-expanded={expanded}
+      aria-controls={detailsId}
+      className={className}
+    >
+      Details
+      {expanded ? (
+        <ChevronUp className="h-3.5 w-3.5" />
+      ) : (
+        <ChevronDown className="h-3.5 w-3.5" />
+      )}
+    </button>
+  );
+
+  return (
+    <article
+      aria-label={`${carrierName}, ${priceText}`}
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:border-[#1A73E8]/50 hover:shadow-raised"
+    >
+      {/* ---------- Phones (< sm): compact, whole card books ---------- */}
+      <div className="pressable relative p-3.5 sm:hidden">
+        {/* Row 1: airline + price */}
+        <div className="flex items-center gap-2.5">
+          <AirlineLogo code={primaryCode} name={carrierName} size="sm" />
+          <p className="min-w-0 flex-1 truncate text-sm font-bold text-slate-900">
+            {carrierName}
+          </p>
+          <p className="shrink-0 text-lg font-extrabold leading-none text-slate-950 tabular-nums">
+            {priceText}
+          </p>
+        </div>
+
+        {/* Row 2: timeline per itinerary */}
+        <div className="mt-2.5 space-y-2">
+          {offer.itineraries.map((it, idx) => (
+            <Timeline key={idx} itinerary={it} dense />
+          ))}
+        </div>
+
+        {/* Row 3: chips + actions */}
+        <div className="mt-2.5 flex items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+              <Luggage
+                className="h-3.5 w-3.5 text-manzo-blue-ink"
+                aria-hidden="true"
+              />
+              {bagWeight > 0 ? `${bagWeight}kg bag` : "Cabin bag"}
+            </span>
+            {typeof seats === "number" && seats <= LOW_SEATS && (
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">
+                <span aria-hidden="true">{seats} left</span>
+                <span className="sr-only">{seats} seats left at this fare</span>
+              </span>
+            )}
+          </div>
+          {detailsButton(
+            "relative z-10 -my-1 inline-flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-2 text-xs font-bold text-slate-600 hover:bg-slate-100",
+          )}
+          {/* Stretched button: its ::after covers the card so a tap anywhere books */}
+          <button
+            type="button"
+            onClick={onSelect}
+            aria-label={bookLabel}
+            className="-my-1 inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#1A73E8] px-3 text-sm font-bold text-white after:absolute after:inset-0 after:content-['']"
+          >
+            Book
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* ---------- sm and up ---------- */}
+      <div className="hidden grid-cols-1 gap-5 p-5 sm:grid sm:p-6 md:grid-cols-12 md:items-center">
+        <div className="space-y-4 md:col-span-8">
+          {offer.itineraries.map((itinerary, idx) => {
+            const seg0 = itinerary.segments[0];
+            const segCode = seg0?.carrierCode || primaryCode;
+            return (
+              <div
+                key={`${offer.id}-it-${idx}`}
+                className="flex flex-row items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <AirlineLogo code={segCode} name={carrierName} size="md" />
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      {dictionaries.carriers?.[segCode] || carrierName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {seg0?.carrierCode} {seg0?.number}
+                      {bagWeight > 0 && ` · ${bagWeight}kg checked`}
+                    </p>
+                  </div>
+                </div>
+                <div className="max-w-md flex-1">
+                  <Timeline itinerary={itinerary} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4 md:col-span-4 md:flex-col md:items-end md:border-l md:border-t-0 md:pl-6 md:pt-0">
+          <div className="md:text-right">
+            <p className="text-xs font-semibold text-slate-500">Total Fare</p>
+            <p className="text-2xl font-extrabold text-slate-950 tabular-nums">
+              {priceText}
+            </p>
+            {typeof seats === "number" && (
+              <p className="mt-0.5 text-xs font-semibold text-amber-700">
+                {seats} seats left at this fare
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {detailsButton(
+              "inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50",
+            )}
+            <button
+              type="button"
+              onClick={onSelect}
+              aria-label={bookLabel}
+              className="pressable min-h-[44px] rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8]"
+            >
+              Book Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {expanded && (
+        <div id={detailsId}>
+          <SegmentDetails
+            offer={offer}
+            dictionaries={dictionaries}
+            bagWeight={bagWeight}
+          />
+        </div>
+      )}
+    </article>
+  );
+}

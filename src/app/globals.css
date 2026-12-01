@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --manzo-blue: #1a73e8;
+  --manzo-blue-dark: #1256b8;
+  /* Brand blue for text: #1a73e8 is only 4.2:1 on the light tints; this is 5.2:1 there, 5.6:1 on white. */
+  --manzo-blue-ink: #1765cc;
+  --manzo-navy: #0a192f;
+  --manzo-amber: #ed9b0e;
+  --manzo-gold: #ffe404;
+  --manzo-tint-blue: #f3f7ff;
+  --manzo-tint-amber: #fff4e1;
+  --manzo-tint-slate: #f1f4f9;
+  --manzo-footer: #070707;
+
+  /* Surfaces & elevation */
+  --surface-page: #f5f7fb;
+  --surface-card: #ffffff;
+  --surface-muted: #f8fafc;
+  --border-subtle: #e2e8f0;
+  --ring-focus: rgba(26, 115, 232, 0.35);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -6px rgba(15, 23, 42, 0.08);
+  --shadow-raised: 0 2px 4px rgba(15, 23, 42, 0.05), 0 16px 40px -12px rgba(15, 23, 42, 0.18);
+  --shadow-overlay: 0 8px 16px -4px rgba(15, 23, 42, 0.12), 0 32px 64px -16px rgba(15, 23, 42, 0.32);
+
+  /* Radius system: controls 12px (rounded-xl), cards 16px (rounded-2xl), sheets/dialogs 24px
+     (rounded-3xl). Small badges and code chips use 8px (rounded-lg). */
+
+  /* Fluid type scale. Phone sizes: H1 28/34, H2 22/28, body 15/24, caption 12/16 (text-xs). */
+  --text-display: clamp(1.875rem, 4.5vw + 0.5rem, 3.75rem);
+  --text-h1: clamp(1.75rem, 2.2vw + 1.2rem, 3rem);
+  --text-h2: clamp(1.375rem, 1.3vw + 1.05rem, 2.25rem);
+  --text-body: clamp(0.9375rem, 0.25vw + 0.875rem, 1rem);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-manzo-blue: var(--manzo-blue);
+  --color-manzo-blue-dark: var(--manzo-blue-dark);
+  --color-manzo-blue-ink: var(--manzo-blue-ink);
+  --color-manzo-navy: var(--manzo-navy);
+  --color-manzo-amber: var(--manzo-amber);
+  --color-manzo-gold: var(--manzo-gold);
+  --color-manzo-tint-blue: var(--manzo-tint-blue);
+  --color-manzo-tint-amber: var(--manzo-tint-amber);
+  --color-manzo-tint-slate: var(--manzo-tint-slate);
+  --color-manzo-footer: var(--manzo-footer);
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-subtle: var(--border-subtle);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+  --text-display: var(--text-display);
+  --text-display--line-height: 1.1;
+  --text-h1: var(--text-h1);
+  --text-h1--line-height: 1.2;
+  --text-h2: var(--text-h2);
+  --text-h2--line-height: 1.27;
+  --text-body: var(--text-body);
+  --text-body--line-height: 1.6;
+  --font-sans: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  top: 0px !important;
+}
+
+/* Typographic polish: no orphaned words in headings or body copy */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Shared navy hero surface with a soft brand glow (in the components layer so utilities can override it) */
+@layer components {
+  .hero-surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--manzo-navy);
+    background-image:
+      radial-gradient(ellipse 60% 80% at 85% 0%, rgba(26, 115, 232, 0.28), transparent 70%),
+      radial-gradient(ellipse 40% 60% at 0% 100%, rgba(237, 155, 14, 0.12), transparent 70%);
+  }
+}
+
+/* Shared press feedback for buttons and tappable cards (components layer: utilities can override) */
+@layer components {
+  .pressable {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate;
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pressable:active:not(:disabled):not([aria-disabled="true"]) {
+    scale: 0.98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    scale: none;
+  }
+}
+
+/* Consistent keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px var(--ring-focus);
+}
+
+/* Numeric alignment for times, durations, and currencies */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area padding for standalone mobile PWAs */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Hide horizontal scrollbar for mobile tab/chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-sheet-up {
+  animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Skeleton shimmer for loading states */
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton {
+  background-color: #e2e8f0;
+  background-image: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 40%, #e2e8f0 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sheet-up,
+  .animate-drawer-in,
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Hide Google Translate banner cleanly while keeping translation functional */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-gadget-icon {
+  display: none !important;
+}
+
+.goog-tooltip {
+  display: none !important;
+}
+
+.skiptranslate iframe {
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  border: none !important;
+}

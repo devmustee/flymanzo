@@ -1,0 +1,725 @@
+"use client";
+
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  CreditCard,
+  Loader2,
+  Lock,
+  Plane,
+  ShieldCheck,
+  User,
+} from "lucide-react";
+import { BookingStepper } from "@/components/BookingStepper";
+import { CheckoutSkeleton } from "@/components/RouteSkeletons";
+import { useKeyboardOpen } from "@/hooks/useKeyboardOpen";
+import {
+  buildConfirmationSnapshot,
+  extractPnr,
+  saveConfirmation,
+} from "@/lib/confirmation";
+import { MANZO_API, MANZO_CONTACT } from "@/lib/manzo-data";
+import {
+  formatCurrency,
+  formatShortDate,
+  formatTime,
+  getFlightClassSurcharge,
+  getOfferPrice,
+  buildResultsHref,
+} from "@/lib/flight-utils";
+import type { BookingSessionState, FlightOffer } from "@/types/flight";
+
+function OverviewPaymentContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const reservedIdParam = searchParams.get("reservedId") || "";
+
+  const [bookingState, setBookingState] = useState<BookingSessionState | null>(
+    null,
+  );
+  const [loaded, setLoaded] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const keyboardOpen = useKeyboardOpen();
+  const [processing, setProcessing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusType, setStatusType] = useState<"info" | "error" | "success">(
+    "info",
+  );
+  const [priceChange, setPriceChange] = useState<{
+    from: number;
+    to: number;
+  } | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const raw = sessionStorage.getItem("manzo_booking_state");
+        if (raw) {
+          setBookingState(JSON.parse(raw) as BookingSessionState);
+        }
+      } catch {
+        // Ignore storage errors
+      } finally {
+        setLoaded(true);
+      }
+    });
+  }, []);
+
+  const offer = bookingState?.selectedOffer;
+  const passengers = bookingState?.passengers || [];
+  const selectedExtras = useMemo(
+    () => bookingState?.selectedExtras || [],
+    [bookingState],
+  );
+  const currency = offer?.price?.currency || bookingState?.currency || "NGN";
+  const travelClass =
+    bookingState?.searchPayload?.passenger?.travelClass ||
+    offer?.travelerPricings?.[0]?.fareDetailsBySegment?.[0]?.cabin ||
+    "ECONOMY";
+
+  const baseFare = offer ? getOfferPrice(offer) : 0;
+  const surcharge = useMemo(
+    () => getFlightClassSurcharge(travelClass, passengers.length || 1),
+    [travelClass, passengers.length],
+  );
+  const extrasTotal = useMemo(
+    () => selectedExtras.reduce((sum, e) => sum + (e.price || 0), 0),
+    [selectedExtras],
+  );
+  const totalPayable = baseFare + surcharge + extrasTotal;
+
+  const handlePayNow = async () => {
+    if (!offer || processing) return;
+
+    const primaryContact = passengers.find(
+      (p) => p.email && p.email.includes("@"),
+    );
+    if (!primaryContact) {
+      setStatusMessage(
+        "Add at least one passenger email before starting payment.",
+      );
+      setStatusType("error");
+      return;
+    }
+
+    setProcessing(true);
+    setStatusMessage("Verifying live fare with airline GDS...");
+    setStatusType("info");
+
+    try {
+      const priceRes = await fetch(MANZO_API.flightPriceLookup, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ flight: offer }),
+      });
+
+      if (!priceRes.ok) {
+        throw new Error(
+          "We couldn't verify the latest fare. Please try again.",
+        );
+      }
+
+      const priceJson = await priceRes.json();
+      const verifiedOffer: FlightOffer | null =
+        priceJson?.data?.flightOffers?.[0] ?? null;
+
+      if (!verifiedOffer) {
+        throw new Error(
+          "We couldn't verify the latest fare. Please try again.",
+        );
+      }
+
+      const verifiedBase = getOfferPrice(verifiedOffer);
+      if (!Number.isFinite(verifiedBase)) {
+        throw new Error(
+          "The verified fare amount is invalid. Please contact support.",
+        );
+      }
+
+      if (Math.abs(verifiedBase - baseFare) > 0.01) {
+        // Fare re-priced: show the difference and ask for an explicit accept before charging.
+        setPriceChange({
+          from: baseFare + surcharge + extrasTotal,
+          to: verifiedBase + surcharge + extrasTotal,
+        });
+        setStatusMessage(null);
+        setBookingState((prev) => {
+          if (!prev) return prev;
+          const next = { ...prev, selectedOffer: verifiedOffer };
+          try {
+            sessionStorage.setItem("manzo_booking_state", JSON.stringify(next));
+          } catch {
+            // Storage may be restricted; the in-memory state still carries the new fare.
+          }
+          return next;
+        });
+        setProcessing(false);
+        requestAnimationFrame(() => {
+          const visible = Array.from(
+            document.querySelectorAll<HTMLElement>("[data-price-change]"),
+          ).find((el) => el.offsetParent !== null);
+          visible?.scrollIntoView({ behavior: "smooth", block: "center" });
+          visible?.focus({ preventScroll: true });
+        });
+        return;
+      }
+
+      setPriceChange(null);
+      const verifiedTotal = verifiedBase + surcharge + extrasTotal;
+      const amountInMinorUnits = Math.round(verifiedTotal * 100);
+
+      setStatusMessage("Price confirmed. Launching Paystack checkout...");
+      setStatusType("info");
+
+      const { default: PaystackPop } = await import("@paystack/inline-js");
+      const paystack = new PaystackPop();
+
+      const travelersPayload = passengers.map((p, idx) => {
+        const firstAndMiddle = p.middleName.trim()
+          ? `${p.firstName.trim()} ${p.middleName.trim()}`
+          : p.firstName.trim();
+        const callingCode = p.phoneCode.replace(/\D+/g, "");
+        const phoneDigits = p.phoneNumber.replace(/\D+/g, "");
+
+        return {
+          id: String(idx + 1),
+          dateOfBirth: p.dateOfBirth.trim() || null,
+          name: {
+            firstName: firstAndMiddle,
+            lastName: p.lastName.trim(),
+          },
+          gender: p.gender.trim().toUpperCase() || "UNSPECIFIED",
+          contact: {
+            emailAddress: p.email.trim(),
+            phones: phoneDigits
+              ? [
+                  {
+                    deviceType: "MOBILE",
+                    countryCallingCode: callingCode,
+                    number: phoneDigits,
+                  },
+                ]
+              : [],
+          },
+        };
+      });
+
+      paystack.newTransaction({
+        key:
+          process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ||
+          "pk_live_e698a945e6e3919ab050b1498f5499167b0c4810",
+        email: primaryContact.email,
+        amount: amountInMinorUnits,
+        currency,
+        metadata: {
+          passengers: travelersPayload,
+          passengerSummary: passengers,
+          extras: selectedExtras,
+          offerId: verifiedOffer.id,
+          amount: verifiedTotal,
+          currency,
+        },
+        onSuccess: async (transaction: { reference?: string }) => {
+          try {
+            setStatusMessage("Payment confirmed. Issuing your tickets now...");
+            setStatusType("info");
+
+            const reference =
+              typeof transaction?.reference === "string"
+                ? transaction.reference
+                : "";
+
+            const issuePayload = {
+              flight: verifiedOffer,
+              travelers: travelersPayload,
+              reservedId: bookingState?.reservedId || reservedIdParam,
+              transactionReference: reference,
+              littelFlightInfo: [
+                {
+                  passengerSummary: passengers,
+                  extras: selectedExtras,
+                  searchPayload: bookingState?.searchPayload,
+                  selectedExtraIds: bookingState?.selectedExtraIds || [],
+                  transactionReference: reference,
+                  amount: verifiedTotal,
+                  currency,
+                  dictionaries: bookingState?.dictionaries || {},
+                },
+              ],
+            };
+
+            const issueRes = await fetch("/api/flights/issue-ticket", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(issuePayload),
+            });
+
+            if (!issueRes.ok) {
+              throw new Error(
+                "Ticket issuance failed after payment confirmation.",
+              );
+            }
+
+            const issueJson = await issueRes.json();
+            setStatusMessage("Tickets issued successfully! Redirecting...");
+            setStatusType("success");
+            setProcessing(false);
+
+            const issueId = issueJson?.issueId || "confirmed";
+            // Keep what the confirmation page needs, then drop the in-progress booking so
+            // going back can't re-run checkout for an already-paid trip.
+            if (bookingState) {
+              saveConfirmation(
+                buildConfirmationSnapshot(bookingState, {
+                  issueId,
+                  reference: reference || undefined,
+                  pnr: extractPnr(issueJson),
+                  totalPaid: verifiedTotal,
+                  currency,
+                }),
+              );
+            }
+            try {
+              sessionStorage.removeItem("manzo_booking_state");
+            } catch {
+              // Ignore storage errors
+            }
+            const refQuery = reference
+              ? `?reference=${encodeURIComponent(reference)}`
+              : "";
+            router.push(
+              `/booking-confirmation/${encodeURIComponent(issueId)}${refQuery}`,
+            );
+          } catch {
+            setStatusMessage(
+              `Payment succeeded, but ticket issuance encountered an error. Please contact ${MANZO_CONTACT.phoneDisplay} with your payment reference.`,
+            );
+            setStatusType("error");
+            setProcessing(false);
+          }
+        },
+        onCancel: () => {
+          setStatusMessage("Payment was cancelled before completion.");
+          setStatusType("info");
+          setProcessing(false);
+        },
+      });
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to initialize Paystack checkout.",
+      );
+      setStatusType("error");
+      setProcessing(false);
+    }
+  };
+
+  if (loaded && !offer) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <Plane className="mx-auto h-12 w-12 text-manzo-blue-ink" />
+        <h1 className="mt-4 text-h1 font-extrabold text-slate-900">
+          Booking session not found
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          Please start a new flight search to review and complete a booking.
+        </p>
+        <Link
+          href="/#flight-search"
+          className="pressable mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1A73E8] px-6 py-3 text-sm font-bold text-white"
+        >
+          Search Flights
+        </Link>
+      </div>
+    );
+  }
+
+  const priceChangeNotice = priceChange && (
+    <div
+      data-price-change
+      tabIndex={-1}
+      role="alert"
+      className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left outline-none"
+    >
+      <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+        The airline updated this fare
+      </p>
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-base font-extrabold tabular-nums">
+        <span className="text-slate-500 line-through decoration-2">
+          {formatCurrency(priceChange.from, currency)}
+        </span>
+        <span aria-hidden="true" className="text-slate-400">
+          →
+        </span>
+        <span className="text-slate-950">
+          {formatCurrency(priceChange.to, currency)}
+        </span>
+        <span
+          className={`text-sm font-bold ${
+            priceChange.to > priceChange.from
+              ? "text-red-700"
+              : "text-emerald-700"
+          }`}
+        >
+          {priceChange.to > priceChange.from ? "+" : "−"}
+          {formatCurrency(
+            Math.abs(priceChange.to - priceChange.from),
+            currency,
+          )}
+        </span>
+      </p>
+      <p className="mt-1.5 text-xs text-slate-700">
+        Fares can change until seats are paid for. You haven&apos;t been
+        charged. Accept the new total to continue, or pick another flight.
+      </p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          onClick={handlePayNow}
+          disabled={processing}
+          className="pressable inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-4 text-sm font-bold text-white hover:bg-[#1256B8] disabled:bg-slate-400"
+        >
+          {processing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CreditCard className="h-4 w-4" />
+          )}
+          Accept &amp; pay {formatCurrency(priceChange.to, currency)}
+        </button>
+        <Link
+          href={
+            bookingState?.searchPayload
+              ? buildResultsHref(bookingState.searchPayload)
+              : "/#flight-search"
+          }
+          className="pressable inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"
+        >
+          Choose another flight
+        </Link>
+      </div>
+    </div>
+  );
+
+  const statusBlock = statusMessage && (
+    <div
+      role="status"
+      className={`flex items-start gap-2 rounded-xl border px-3.5 py-3 text-xs font-semibold ${
+        statusType === "error"
+          ? "border-red-200 bg-red-50 text-red-700"
+          : statusType === "success"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+            : "border-blue-200 bg-blue-50 text-blue-800"
+      }`}
+    >
+      {statusType === "error" ? (
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      ) : (
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+      )}
+      <span>{statusMessage}</span>
+    </div>
+  );
+
+  const payLabel = priceChange ? "Accept & Pay" : "Pay with Paystack";
+
+  const firstSeg = offer?.itineraries?.[0]?.segments?.[0];
+  const lastIt = offer?.itineraries?.[offer.itineraries.length - 1];
+  const lastSeg = lastIt?.segments?.[lastIt.segments.length - 1];
+
+  return (
+    <div className="min-h-dvh bg-[#F5F7FB] pb-28 pt-6 sm:pt-8 lg:pb-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <BookingStepper currentStep={3} />
+
+        {priceChangeNotice && (
+          <div className="mb-5 lg:hidden">{priceChangeNotice}</div>
+        )}
+        {statusMessage && <div className="mb-5 lg:hidden">{statusBlock}</div>}
+
+        {/* Mobile Collapsible Trip & Price Summary (<lg) */}
+        {firstSeg && lastSeg && (
+          <div className="mb-5 rounded-2xl border border-slate-200 bg-white shadow-card lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileSummaryOpen((o) => !o)}
+              className="flex min-h-[56px] w-full items-center justify-between px-4 py-3 text-left"
+              aria-expanded={mobileSummaryOpen}
+              aria-controls="mobile-trip-summary"
+            >
+              <div>
+                <p className="text-sm font-extrabold text-slate-900">
+                  {firstSeg.departure.iataCode} → {lastSeg.arrival.iataCode} ·{" "}
+                  <span className="text-manzo-blue-ink tabular-nums">
+                    {formatCurrency(totalPayable, currency)}
+                  </span>
+                </p>
+                <p className="text-xs text-slate-500">
+                  {formatShortDate(firstSeg.departure.at)} · {passengers.length}{" "}
+                  {passengers.length === 1 ? "Passenger" : "Passengers"} ·{" "}
+                  {travelClass}
+                </p>
+              </div>
+              <ChevronDown
+                className={`h-5 w-5 text-slate-400 transition ${
+                  mobileSummaryOpen ? "rotate-180 text-manzo-blue-ink" : ""
+                }`}
+              />
+            </button>
+            {mobileSummaryOpen && (
+              <div
+                id="mobile-trip-summary"
+                className="space-y-2 border-t border-slate-100 px-4 py-3 text-xs"
+              >
+                <div className="flex justify-between text-slate-600">
+                  <span>Base Airfare</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(baseFare, currency)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>Service &amp; Class Surcharge</span>
+                  <span className="font-bold text-slate-900 tabular-nums">
+                    {formatCurrency(surcharge, currency)}
+                  </span>
+                </div>
+                {selectedExtras.length > 0 && (
+                  <div className="flex justify-between text-slate-600">
+                    <span>Add-ons ({selectedExtras.length})</span>
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {formatCurrency(extrasTotal, currency)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-slate-100 pt-2 font-extrabold text-slate-900">
+                  <span>Total Payable</span>
+                  <span className="tabular-nums">
+                    {formatCurrency(totalPayable, currency)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left: Itinerary & Passenger Review */}
+          <div className="space-y-6 lg:col-span-8">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <h1 className="text-h1 font-extrabold text-slate-900">
+                Review Your Flight &amp; Passengers
+              </h1>
+              <p className="mt-1 text-xs text-slate-500">
+                Reservation ID:{" "}
+                {bookingState?.reservedId || reservedIdParam || "Pending"}
+              </p>
+
+              <div className="mt-5 space-y-4">
+                {offer?.itineraries.map((itinerary, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
+                  >
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-manzo-blue-ink">
+                      Itinerary {idx + 1}
+                    </p>
+                    {itinerary.segments.map((seg) => (
+                      <div
+                        key={seg.id}
+                        className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
+                      >
+                        <div>
+                          <span className="font-extrabold text-slate-900">
+                            {seg.departure.iataCode} → {seg.arrival.iataCode}
+                          </span>
+                          <span className="ml-2 text-xs text-slate-500">
+                            ({seg.carrierCode} {seg.number})
+                          </span>
+                        </div>
+                        <div className="text-xs font-semibold text-slate-700">
+                          {formatShortDate(seg.departure.at)} ·{" "}
+                          {formatTime(seg.departure.at)} –{" "}
+                          {formatTime(seg.arrival.at)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
+                <User className="h-4 w-4 text-manzo-blue-ink" />
+                Travelers ({passengers.length})
+              </h2>
+              <div className="mt-4 divide-y divide-slate-100">
+                {passengers.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {p.title} {p.firstName} {p.middleName} {p.lastName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Passport: {p.passportNumber} · {p.email}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#F3F7FF] px-2.5 py-0.5 text-xs font-bold text-manzo-blue-ink">
+                      {p.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Right: Payment Box */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <h2 className="text-base font-extrabold text-slate-900">
+                Payment Summary
+              </h2>
+
+              <div className="mt-4 space-y-2.5 text-sm">
+                <div className="flex justify-between text-slate-600">
+                  <span>Base Airfare</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatCurrency(baseFare, currency)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>Service &amp; Class Surcharge</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatCurrency(surcharge, currency)}
+                  </span>
+                </div>
+                {selectedExtras.length > 0 && (
+                  <div className="flex justify-between text-slate-600">
+                    <span>Add-ons ({selectedExtras.length})</span>
+                    <span className="font-semibold text-slate-900">
+                      {formatCurrency(extrasTotal, currency)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 border-t border-slate-200 pt-4">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Total Payable
+                  </span>
+                  <span className="text-2xl font-extrabold text-slate-950 tabular-nums">
+                    {formatCurrency(totalPayable, currency)}
+                  </span>
+                </div>
+              </div>
+
+              {priceChangeNotice && (
+                <div className="mt-4 hidden lg:block">{priceChangeNotice}</div>
+              )}
+
+              {statusMessage && (
+                <div className="mt-4 hidden lg:block">{statusBlock}</div>
+              )}
+
+              <button
+                type="button"
+                onClick={handlePayNow}
+                disabled={processing}
+                className="pressable mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-6 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-400"
+              >
+                {processing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="h-4 w-4" />
+                    {payLabel}
+                  </>
+                )}
+              </button>
+
+              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
+                <Lock className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Encrypted payment · Instant ticket issuance</span>
+              </div>
+
+              <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                <p className="flex items-center gap-1.5 font-semibold text-slate-800">
+                  <ShieldCheck className="h-4 w-4 text-manzo-blue-ink" />
+                  Need bank transfer or fare support?
+                </p>
+                <p className="mt-1">
+                  Call or WhatsApp{" "}
+                  <a
+                    href={MANZO_CONTACT.phoneHref}
+                    className="font-bold text-manzo-blue-ink"
+                  >
+                    {MANZO_CONTACT.phoneDisplay}
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      {/* Sticky Mobile Pay Bar (<lg) */}
+      <div
+        aria-hidden={keyboardOpen}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-overlay backdrop-blur-md pb-safe transition duration-150 lg:hidden ${
+          keyboardOpen ? "pointer-events-none translate-y-full opacity-0" : ""
+        }`}
+      >
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Total Payable
+            </p>
+            <p className="text-base font-extrabold text-slate-950 tabular-nums">
+              {formatCurrency(totalPayable, currency)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handlePayNow}
+            disabled={processing}
+            className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-400"
+          >
+            {processing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <CreditCard className="h-4 w-4" />
+                {payLabel}
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function OverviewAndPaymentPage() {
+  return (
+    <Suspense
+      fallback={<CheckoutSkeleton step={3} />}
+    >
+      <OverviewPaymentContent />
+    </Suspense>
+  );
+}
