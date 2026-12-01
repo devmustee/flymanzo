@@ -53,13 +53,12 @@ import type {
 } from "@/types/flight";
 import { buttonClass } from "@/components/ui";
 
-type SortKey = "best" | "cheapest" | "quickest" | "longest";
+type SortKey = "best" | "cheapest" | "quickest";
 
 const SORT_TABS: { id: SortKey; label: string }[] = [
   { id: "best", label: "Best" },
   { id: "cheapest", label: "Cheapest" },
-  { id: "quickest", label: "Quickest" },
-  { id: "longest", label: "Longest Trip" },
+  { id: "quickest", label: "Fastest" },
 ];
 
 /** Nearby-date offsets offered when a search comes back empty or fails. */
@@ -314,8 +313,6 @@ function ResultsContent() {
       if (sortBy === "cheapest") return getOfferPrice(a) - getOfferPrice(b);
       if (sortBy === "quickest")
         return getOfferTotalDuration(a) - getOfferTotalDuration(b);
-      if (sortBy === "longest")
-        return getOfferTotalDuration(b) - getOfferTotalDuration(a);
       // "best": balanced score of price & duration
       const scoreA = getOfferPrice(a) + getOfferTotalDuration(a) * 150;
       const scoreB = getOfferPrice(b) + getOfferTotalDuration(b) * 150;
@@ -334,11 +331,18 @@ function ResultsContent() {
 
   const sortInsights = useMemo(() => {
     const pool = filteredAndSorted.length > 0 ? filteredAndSorted : offers;
-    if (pool.length === 0) return { cheapest: "", quickest: "" };
+    if (pool.length === 0) return { best: "", cheapest: "", quickest: "" };
     let minPrice = Infinity;
     let minDur = Infinity;
     let priceCurrency = currency;
+    let bestOffer = pool[0];
+    let bestScore = Infinity;
     for (const o of pool) {
+      const score = getOfferPrice(o) + getOfferTotalDuration(o) * 150;
+      if (score < bestScore) {
+        bestScore = score;
+        bestOffer = o;
+      }
       const p = getOfferPrice(o);
       if (p < minPrice) {
         minPrice = p;
@@ -348,6 +352,7 @@ function ResultsContent() {
       if (d > 0 && d < minDur) minDur = d;
     }
     return {
+      best: formatCurrency(getOfferPrice(bestOffer), bestOffer.price?.currency || currency),
       cheapest: Number.isFinite(minPrice) ? formatCurrency(minPrice, priceCurrency) : "",
       quickest: Number.isFinite(minDur) ? formatDurationMinutes(minDur) : "",
     };
@@ -485,82 +490,108 @@ function ResultsContent() {
     setTimeWindow([]);
   };
 
+  // One badge per card, only when there is a real choice and a strict winner.
+  const winners = useMemo(() => {
+    const pool = filteredAndSorted;
+    if (pool.length < 2) return { cheapest: "", fastest: "" };
+    const strictMin = (val: (o: (typeof pool)[number]) => number) => {
+      const vals = pool.map(val).filter((v) => v > 0);
+      const min = Math.min(...vals);
+      const hits = pool.filter((o) => val(o) === min);
+      return hits.length === 1 ? hits[0].id : "";
+    };
+    return { cheapest: strictMin(getOfferPrice), fastest: strictMin(getOfferTotalDuration) };
+  }, [filteredAndSorted]);
+
+  const sortSub = (id: SortKey) =>
+    id === "best" ? sortInsights.best : id === "cheapest" ? sortInsights.cheapest : sortInsights.quickest;
+
+  // Phones: route line + three sort segments + filter/modify icons. Used inline and as the sticky bar.
+  const phoneBar = (
+    <>
+      <p className="flex items-baseline gap-1 truncate pt-1.5 text-xs text-slate-600">
+        <strong className="text-sm font-bold text-slate-900">
+          {tripType === "multi-city" ? "Multi-city" : `${from} → ${to}`}
+        </strong>
+        <span className="truncate">
+          {tripType !== "multi-city" && <> · {formatDayLabel(date)}</>} · {adults + children + infants} pax ·{" "}
+          {cabinClass.replace("_", " ").toLowerCase()}
+        </span>
+        {!loading && !error && (
+          <span className="ml-auto shrink-0 tabular-nums">
+            {filteredAndSorted.length} {filteredAndSorted.length === 1 ? "flight" : "flights"}
+          </span>
+        )}
+      </p>
+      <div className="flex items-center gap-1.5 pb-1.5 pt-1">
+        <div role="group" aria-label="Sort flights" className="grid min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-xl bg-slate-100 p-0.5">
+          {SORT_TABS.map((tab) => {
+            const sub = !loading && !error ? sortSub(tab.id) : "";
+            const active = sortBy === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSortBy(tab.id)}
+                className={`pressable flex min-h-[44px] min-w-0 flex-col items-center justify-center rounded-[10px] px-1 leading-tight transition ${
+                  active ? "bg-white text-manzo-blue-ink shadow-card" : "text-slate-600"
+                }`}
+              >
+                <span className="text-xs font-semibold">{tab.label}</span>
+                {sub && (
+                  <span className={`max-w-full truncate text-caption tabular-nums ${active ? "text-slate-700" : "text-slate-500"}`}>
+                    {sub}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen(true)}
+          aria-label={`Filters${activeFilterCount ? `, ${activeFilterCount} active` : ""}`}
+          className="pressable relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          {activeFilterCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-manzo-blue px-1 text-xs font-semibold text-white tabular-nums">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={openModifySearch}
+          aria-label="Modify search"
+          className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-manzo-navy text-white"
+        >
+          <Pencil className="h-4 w-4" />
+        </button>
+      </div>
+    </>
+  );
+
   return (
-    <div className="min-h-dvh bg-surface-page pb-16 pt-8">
+    <div className="min-h-dvh bg-surface-page pb-16 pt-3 sm:pt-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <BookingStepper currentStep={1} />
+        <div className="hidden sm:block">
+          <BookingStepper currentStep={1} />
+        </div>
 
         {/* Compact sticky summary (mobile/tablet, appears after scrolling past the full card) */}
         {summaryOutOfView && (
           <div className="fixed inset-x-0 top-[var(--header-h,93px)] z-30 translate-y-[calc(var(--header-offset,0px)*-1)] border-b transition-transform duration-200 ease-out motion-reduce:transition-none border-slate-200 bg-white/95 shadow-card backdrop-blur-md lg:hidden">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <p className="flex items-baseline gap-1 truncate pt-1.5 text-xs text-slate-600">
-                <strong className="text-sm font-bold text-slate-900">
-                  {tripType === "multi-city" ? "Multi-city" : `${from} → ${to}`}
-                </strong>
-                <span className="truncate">
-                  {tripType !== "multi-city" && <> · {formatDayLabel(date)}</>}{" "}
-                  · {adults + children + infants} pax
-                </span>
-                {!loading && !error && (
-                  <span className="ml-auto shrink-0 tabular-nums">
-                    {filteredAndSorted.length}{" "}
-                    {filteredAndSorted.length === 1 ? "flight" : "flights"}
-                  </span>
-                )}
-              </p>
-              <div className="flex items-center gap-1.5 pb-1.5 pt-1">
-                <div
-                  role="group"
-                  aria-label="Sort flights"
-                  className="no-scrollbar -ml-1 flex min-w-0 flex-1 gap-1 overflow-x-auto pl-1"
-                >
-                  {SORT_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      aria-pressed={sortBy === tab.id}
-                      onClick={() => setSortBy(tab.id)}
-                      className={`pressable min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
-                        sortBy === tab.id
-                          ? "bg-manzo-blue text-white"
-                          : "text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(true)}
-                  aria-label={`Filters${activeFilterCount ? `, ${activeFilterCount} active` : ""}`}
-                  className="pressable relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700"
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  {activeFilterCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-manzo-blue px-1 text-xs font-semibold text-white tabular-nums">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={openModifySearch}
-                  aria-label="Modify search"
-                  className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-manzo-navy text-white"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">{phoneBar}</div>
           </div>
         )}
 
         {/* Summary Header Bar */}
+        <div ref={summaryRef}>
+        <div className="mb-3 rounded-2xl border border-border-subtle bg-white px-2.5 shadow-card sm:hidden">{phoneBar}</div>
         <div
-          ref={summaryRef}
-          className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:flex-row sm:items-center"
+          className="mb-6 hidden flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:flex sm:flex-row sm:items-center"
         >
           <div>
             <div className="flex flex-wrap items-center gap-2 text-lg font-bold text-slate-900 sm:text-xl">
@@ -612,6 +643,7 @@ function ResultsContent() {
             </button>
           </div>
         </div>
+        </div>
 
         {/* Inline Modify Search */}
         {showModify && (
@@ -657,15 +689,10 @@ function ResultsContent() {
           {/* Results Column */}
           <div className="lg:col-span-9">
             {/* Sort Tabs */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-card">
+            <div className="mb-3 hidden flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-card sm:flex">
               <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
                 {SORT_TABS.map((tab) => {
-                  const sub =
-                    tab.id === "cheapest"
-                      ? sortInsights.cheapest
-                      : tab.id === "quickest"
-                        ? sortInsights.quickest
-                        : "";
+                  const sub = sortSub(tab.id);
                   return (
                     <button
                       key={tab.id}
@@ -702,7 +729,7 @@ function ResultsContent() {
 
             {/* One-tap quick filters & active filter chips */}
             {!loading && !error && offers.length > 0 && (
-              <div className="no-scrollbar mb-4 flex items-center gap-2 overflow-x-auto pb-0.5">
+              <div className="no-scrollbar mb-4 hidden items-center gap-2 overflow-x-auto pb-0.5 sm:flex">
                 {filterStats.stopCounts[0] > 0 && (
                   <button
                     type="button"
@@ -925,6 +952,9 @@ function ResultsContent() {
                       )
                     }
                     onSelect={() => handleSelectOffer(offer)}
+                    badge={
+                      offer.id === winners.cheapest ? "Cheapest" : offer.id === winners.fastest ? "Fastest" : undefined
+                    }
                   />
                 ))}
               </div>

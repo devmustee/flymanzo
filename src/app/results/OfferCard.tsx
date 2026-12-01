@@ -29,6 +29,8 @@ import type {
 import { buttonClass } from "@/components/ui";
 
 interface OfferCardProps {
+  /** "Cheapest" / "Fastest" on the winning offer only; at most one per card. */
+  badge?: "Cheapest" | "Fastest";
   offer: FlightOffer;
   dictionaries: FlightDictionaries;
   currency: string;
@@ -260,6 +262,7 @@ export function OfferCard({
   expanded,
   onToggleDetails,
   onSelect,
+  badge,
 }: OfferCardProps) {
   const primaryCode =
     offer.validatingAirlineCodes?.[0] ||
@@ -306,7 +309,7 @@ export function OfferCard({
 
   return (
     <article
-      aria-label={`${carrierName}, ${priceText}, ${chargeNote}`}
+      aria-label={`${carrierName}, ${priceText}, ${chargeNote}${badge ? `, ${badge.toLowerCase()}` : ""}`}
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:border-manzo-blue/50 hover:shadow-raised"
     >
       {/* ---------- Phones (< sm): compact, whole card books ---------- */}
@@ -314,9 +317,14 @@ export function OfferCard({
         {/* Row 1: airline + price */}
         <div className="flex items-center gap-2.5">
           <AirlineLogo code={primaryCode} name={carrierName} size="sm" />
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
-            {carrierName}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-slate-900">{carrierName}</p>
+            {badge && (
+            <span className="mt-0.5 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-caption font-semibold text-emerald-800">
+              {badge}
+            </span>
+          )}
+          </div>
           <div className="shrink-0 text-right">
             <p className="text-lg font-bold leading-none text-slate-950 tabular-nums">
               {priceText}
@@ -413,6 +421,11 @@ export function OfferCard({
 
         <div className="flex flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4 md:col-span-4 md:flex-col md:items-end md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <div className="md:text-right">
+            {badge && (
+            <span className="mb-1 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-caption font-semibold text-emerald-800">
+              {badge}
+            </span>
+          )}
             <p className="text-xs font-semibold text-slate-500">Airfare</p>
             <p className="text-2xl font-extrabold text-slate-950 tabular-nums">
               {priceText}

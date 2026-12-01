@@ -106,3 +106,49 @@ export function loadConfirmation(issueId: string): ConfirmationSnapshot | null {
     return null;
   }
 }
+
+/**
+ * Calendar file (.ics) with one event per flight. GDS times are local airport times with no zone, so they are
+ * written as "floating" times and the description says so; no network or backend needed.
+ */
+export function buildConfirmationIcs(snap: ConfirmationSnapshot, bookedWith: string): string | null {
+  const toIcs = (iso?: string) => {
+    const m = iso && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
+    return m ? `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00` : null;
+  };
+  const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const ref = snap.pnr ? `Booking ref (PNR): ${snap.pnr}` : `Ticket ID: ${snap.issueId}`;
+
+  const events = snap.itineraries
+    .map((it, i) => {
+      const start = toIcs(it.departAt);
+      if (!start) return null;
+      const end = toIcs(it.arriveAt) ?? start;
+      const title = `Flight ${it.from} → ${it.to}${it.flightNumber ? ` (${it.flightNumber})` : ""}`;
+      const desc = [
+        ref,
+        it.carrier ? `Airline: ${it.carrier}` : "",
+        snap.passengers.length ? `Passengers: ${snap.passengers.join(", ")}` : "",
+        "Times are local airport times.",
+        `Booked with ${bookedWith}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      return [
+        "BEGIN:VEVENT",
+        `UID:${snap.issueId}-${i}@flymanzo`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `SUMMARY:${esc(title)}`,
+        `LOCATION:${esc(`${it.from} airport`)}`,
+        `DESCRIPTION:${esc(desc)}`,
+        "END:VEVENT",
+      ].join("\r\n");
+    })
+    .filter(Boolean);
+
+  if (events.length === 0) return null;
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fly Manzo//Booking//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].join("\r\n");
+}

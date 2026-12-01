@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, CheckCircle2, Copy, Plane, Printer, Share2 } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, Copy, Plane, Printer, Share2 } from "lucide-react";
 import { formatShortDate as formatDayLabel } from "@/components/DateField";
 import { formatCurrency, formatDurationMinutes, formatTime } from "@/lib/flight-utils";
-import { loadConfirmation, type ConfirmationSnapshot } from "@/lib/confirmation";
+import { buildConfirmationIcs, loadConfirmation, type ConfirmationSnapshot } from "@/lib/confirmation";
 import { MANZO_CONTACT } from "@/lib/manzo-data";
 import { buttonClass } from "@/components/ui";
 
@@ -84,6 +84,8 @@ export function BoardingPass({
     snap.itineraries.length === 2 && first?.from === last?.to && first?.to === last?.from;
   const routeTo = isReturn ? first?.to : last?.to;
   const bookingCode = snap.pnr || (issueId !== "confirmed" ? issueId : undefined);
+
+  const ics = buildConfirmationIcs(snap, MANZO_CONTACT.tradingAs);
 
   const shareText = [
     `✈️ ${first?.from} → ${routeTo}${isReturn ? " (return)" : ""}`,
@@ -266,6 +268,23 @@ export function BoardingPass({
           <Printer className="h-4 w-4 text-slate-600" />
           Print / Save PDF
         </button>
+        {ics && (
+          <button
+            type="button"
+            onClick={() => {
+              const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `flight-${first?.from ?? ""}-${routeTo ?? ""}.ics`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}
+            className={buttonClass({ variant: "secondary", size: "lg", className: "sm:col-span-2" })}
+          >
+            <CalendarPlus className="h-4 w-4 text-slate-600" />
+            Add to calendar
+          </button>
+        )}
         <p className="text-center text-xs text-slate-500 sm:col-span-2">
           Your e-ticket is also sent to the passenger email. Keep this page or a PDF copy handy.
         </p>

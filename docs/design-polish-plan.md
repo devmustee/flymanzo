@@ -283,7 +283,7 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 > - **Footer:** a data-driven column list, with a `<details>` accordion (48 px rows) plus call/WhatsApp/email icon buttons on phones. The bottom-nav clearance moved from `<main>` to the footer, so there's no white strip above it.
 > - **Not done here:** destination photos for route cards (waiting on §7.3); the §4b side-by-side review still needs the owner's eye on a real phone.
 
-### Phase 3: Results & checkout, the premium flow · ~2 days
+### Phase 3: Results & checkout, the premium flow · ~2 days · ✅ done 2026-12-01
 
 - **Benchmark first (§4b).** Before building, walk Wakanow's results, flight details and checkout on a phone (search only, never pay) and note: card density, how the fare breakdown is shown, filter and sort patterns, and how the selected flight is summarised on later steps. Match the density and clarity; keep our all-in price rule (T1).
 - **Results above the fold (M6).**
@@ -315,6 +315,35 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 - sort fits without scrolling at 320 px;
 - the same breakdown appears on every step;
 - the DOB field works on iOS and Android without the native picker.
+
+> **Benchmark (Wakanow LOS → ABV results, 390 × 844, searched only):**
+> - The route summary sits in a navy header, with three sort segments carrying values (Cheapest ₦…, Fastest 1h 10m, Earliest 06:30) at ~243 px.
+> - A membership ad and a "Best deals by airline" strip come before the list; the first offer card is at ~845 px, and cards are 210 px tall.
+> - Cards show airline, a "Book now" button, full price, times, duration · direct, and a refundability line.
+> - **Worth borrowing later:** a "cheapest per airline" strip, and a refundability line if our API returns fare rules.
+>
+> **What shipped** (dev build, mocked 8-offer search, 390 × 844):
+>
+> | Metric | Before | After | Wakanow |
+> |---|---|---|---|
+> | First offer card top | 487 px | **203 px** | ~845 px |
+> | Offers fully visible | 1 | **3** | 0 |
+> | Sort fits on screen | No ("Longest Trip" ended at 496 px) | **Yes**, 3 segments | Yes |
+>
+> - **Results (phones):**
+>   - The stepper is hidden.
+>   - The route line and sort live in one bar, reused as the sticky bar: Best / Cheapest / Fastest, each with its price or time, plus filter and modify icons.
+>   - "Longest trip" is removed; the quick chips stay on tablet/desktop and in the filter sheet.
+> - **Offer card:** one "Cheapest" or "Fastest" badge, only on a strict winner when there are 2+ offers. The service-charge note stays under every price (owner decision in Phase 0).
+> - **Passenger details:** date of birth is three selects (day / month / year) that never allow an impossible date; tested 29 Feb 2024 vs 2023. Title and gender already share one row on phones, so they stay as selects.
+> - **Review & pay:**
+>   - The big H1 is replaced by "Your trip" plus a boarding-pass-style itinerary card per leg.
+>   - "Base Airfare" is now "Airfare" on every step, matching results.
+>   - The phone pay bar shows the total and "🔒 Secured by Paystack" (text only, no logo).
+>   - Money check: ₦86,900 + ₦100,000 = ₦186,900, the same on passenger details and review.
+> - **Confirmation:** "Add to calendar" downloads a valid `.ics` built from the saved snapshot (floating local airport times, booking reference, passengers).
+> - **Verified:** build, lint, tsc and colour check pass. No overflow and no targets under 44 px at 320/375 px on home, flights, results and all checkout routes.
+> - **Not verified here:** real iOS/Android pickers (Phase 6 device review), and a live Paystack popup (never opened, by rule).
 
 ### Phase 4: Service pages with their own identity · ~1.5 days (+ assets)
 

@@ -10,6 +10,7 @@ import {
   CreditCard,
   Loader2,
   Lock,
+  Plane,
   ShieldCheck,
   User,
 } from "lucide-react";
@@ -507,7 +508,7 @@ function OverviewPaymentContent() {
                 className="space-y-2 border-t border-slate-100 px-4 py-3 text-xs"
               >
                 <div className="flex justify-between text-slate-600">
-                  <span>Base Airfare</span>
+                  <span>Airfare</span>
                   <span className="font-bold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
@@ -548,66 +549,69 @@ function OverviewPaymentContent() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Itinerary & Passenger Review */}
           <div className="space-y-6 lg:col-span-8">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+            <section aria-labelledby="review-title" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-h1 font-extrabold text-slate-900">
-                  Review Your Flight &amp; Passengers
+                <h1 id="review-title" className="text-title font-bold text-slate-900">
+                  Your trip
                 </h1>
                 {(bookingState?.reservedId || reservedIdParam) && (
-                  <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700">
+                  <span className="inline-flex items-center rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 shadow-card">
                     Ref: {bookingState?.reservedId || reservedIdParam}
                   </span>
                 )}
               </div>
 
-              <div className="mt-5 space-y-4">
-                {offer?.itineraries.map((itinerary, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
-                  >
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-manzo-blue-ink">
-                        {offer.itineraries.length === 2
-                          ? idx === 0
-                            ? "Outbound Flight"
-                            : "Return Flight"
-                          : offer.itineraries.length === 1
-                            ? "Flight Itinerary"
-                            : `Flight ${idx + 1}`}
-                      </p>
-                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                        {formatDurationMinutes(parseDurationToMinutes(itinerary.duration))}
-                      </span>
-                    </div>
-                    {itinerary.segments.map((seg) => {
-                      const carrierName =
-                        bookingState?.dictionaries?.carriers?.[seg.carrierCode] ||
-                        seg.carrierCode;
-                      return (
-                        <div
-                          key={seg.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
-                        >
-                          <div>
-                            <span className="font-semibold text-slate-900">
-                              {seg.departure.iataCode} → {seg.arrival.iataCode}
-                            </span>
-                            <span className="ml-2 text-xs font-medium text-slate-500">
-                              {carrierName} · {seg.carrierCode} {seg.number}
-                            </span>
-                          </div>
-                          <div className="text-xs font-semibold text-slate-700 tabular-nums">
-                            {formatShortDate(seg.departure.at)} ·{" "}
-                            {formatTime(seg.departure.at)} –{" "}
-                            {formatTime(seg.arrival.at)}
-                          </div>
+              {/* Itinerary as a mini boarding pass (same look as the confirmation page) */}
+              {offer?.itineraries.map((itinerary, idx) => {
+                const first = itinerary.segments[0];
+                const last = itinerary.segments[itinerary.segments.length - 1];
+                const stops = itinerary.segments.length - 1;
+                const carriers = itinerary.segments
+                  .map((seg) => `${bookingState?.dictionaries?.carriers?.[seg.carrierCode] || seg.carrierCode} ${seg.carrierCode} ${seg.number}`)
+                  .join(" · ");
+                return (
+                  <div key={idx} className="overflow-hidden rounded-2xl bg-white shadow-card">
+                    <div className="hero-surface px-5 py-4 text-white sm:px-6">
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-300">
+                        <span>
+                          {offer.itineraries.length === 2
+                            ? idx === 0
+                              ? "Outbound"
+                              : "Return"
+                            : offer.itineraries.length > 2
+                              ? `Flight ${idx + 1}`
+                              : "Flight"}{" "}
+                          · {formatShortDate(first.departure.at)}
+                        </span>
+                        <span className="tabular-nums">
+                          {formatDurationMinutes(parseDurationToMinutes(itinerary.duration))}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-mono text-2xl font-extrabold tracking-wider">{first.departure.iataCode}</p>
+                          <p className="text-sm font-semibold tabular-nums text-slate-200">{formatTime(first.departure.at)}</p>
                         </div>
-                      );
-                    })}
+                        <div className="flex flex-1 flex-col items-center px-1" aria-hidden="true">
+                          <div className="relative h-px w-full border-t border-dashed border-white/35">
+                            <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 text-manzo-gold" />
+                          </div>
+                          <span className="mt-2 text-xs font-semibold text-slate-300">
+                            {stops === 0 ? "Non-stop" : `${stops} stop${stops > 1 ? "s" : ""}`}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono text-2xl font-extrabold tracking-wider">{last.arrival.iataCode}</p>
+                          <p className="text-sm font-semibold tabular-nums text-slate-200">{formatTime(last.arrival.at)}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="border-t border-dashed border-slate-200 px-5 py-3 text-xs font-medium text-slate-600 sm:px-6">
+                      {carriers}
+                    </p>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
@@ -660,7 +664,7 @@ function OverviewPaymentContent() {
 
               <div className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>Base Airfare</span>
+                  <span>Airfare</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
@@ -729,7 +733,7 @@ function OverviewPaymentContent() {
 
               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
                 <Lock className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Encrypted payment · Instant ticket issuance</span>
+                <span>Secured by Paystack · Instant ticket issuance</span>
               </div>
 
               <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
@@ -762,11 +766,13 @@ function OverviewPaymentContent() {
       >
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Payable
-            </p>
+            <p className="text-caption font-semibold text-slate-500">Total payable</p>
             <p className="text-base font-bold text-slate-950 tabular-nums">
               {formatCurrency(totalPayable, currency)}
+            </p>
+            <p className="flex items-center gap-1 text-caption text-slate-500">
+              <Lock className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+              Secured by Paystack
             </p>
           </div>
           <button

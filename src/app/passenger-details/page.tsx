@@ -142,6 +142,59 @@ const inputClass = (hasError: boolean) =>
       : "border-slate-200 bg-slate-50 focus:border-manzo-blue"
   }`;
 
+const DOB_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Date of birth as day / month / year selects: the same on every phone, fast for birth years, and never
+ * an impossible date. Emits "yyyy-mm-dd" once all three are set, "" otherwise.
+ */
+function DobField({ id, value, onChange }: { id: string; value: string; onChange: (iso: string) => void }) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const [parts, setParts] = useState({ d: m ? String(+m[3]) : "", mo: m ? String(+m[2]) : "", y: m ? m[1] : "" });
+  const thisYear = new Date().getFullYear();
+  const daysIn = parts.y && parts.mo ? new Date(+parts.y, +parts.mo, 0).getDate() : 31;
+
+  const update = (next: typeof parts) => {
+    if (next.d && +next.d > (next.y && next.mo ? new Date(+next.y, +next.mo, 0).getDate() : 31)) next = { ...next, d: "" };
+    setParts(next);
+    onChange(
+      next.d && next.mo && next.y
+        ? `${next.y}-${next.mo.padStart(2, "0")}-${next.d.padStart(2, "0")}`
+        : ""
+    );
+  };
+
+  const cls = inputClass(false).replace("px-3.5", "px-2.5");
+  return (
+    <div className="grid grid-cols-[1fr_1.2fr_1.3fr] gap-2" role="group" aria-labelledby={`${id}-label`}>
+      <select id={id} aria-label="Day" value={parts.d} onChange={(e) => update({ ...parts, d: e.target.value })} className={cls}>
+        <option value="">Day</option>
+        {Array.from({ length: daysIn }, (_, i) => (
+          <option key={i + 1} value={String(i + 1)}>
+            {i + 1}
+          </option>
+        ))}
+      </select>
+      <select aria-label="Month" value={parts.mo} onChange={(e) => update({ ...parts, mo: e.target.value })} className={cls}>
+        <option value="">Month</option>
+        {DOB_MONTHS.map((name, i) => (
+          <option key={name} value={String(i + 1)}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <select aria-label="Year" value={parts.y} onChange={(e) => update({ ...parts, y: e.target.value })} className={cls}>
+        <option value="">Year</option>
+        {Array.from({ length: 121 }, (_, i) => String(thisYear - i)).map((y) => (
+          <option key={y} value={y}>
+            {y}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function Field({
   id,
   label,
@@ -158,6 +211,7 @@ function Field({
   return (
     <div data-field>
       <label
+        id={`${id}-label`}
         htmlFor={id}
         className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
       >
@@ -545,7 +599,7 @@ function PassengerDetailsContent() {
             {mobileSummaryOpen && (
               <div className="space-y-2 border-t border-slate-100 px-4 py-3 text-xs">
                 <div className="flex justify-between text-slate-600">
-                  <span>Base Airfare</span>
+                  <span>Airfare</span>
                   <span className="font-bold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
@@ -726,12 +780,10 @@ function PassengerDetailsContent() {
                         </div>
 
                         <Field id={fieldId(idx, "dateOfBirth")} label="Date of Birth">
-                          <input
+                          <DobField
                             id={fieldId(idx, "dateOfBirth")}
-                            type="date"
                             value={pax.dateOfBirth}
-                            onChange={(e) => updatePassenger(idx, "dateOfBirth", e.target.value)}
-                            className={inputClass(false)}
+                            onChange={(iso) => updatePassenger(idx, "dateOfBirth", iso)}
                           />
                         </Field>
 
@@ -1038,7 +1090,7 @@ function PassengerDetailsContent() {
 
               <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>Base Airfare</span>
+                  <span>Airfare</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
