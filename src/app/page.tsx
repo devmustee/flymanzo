@@ -17,7 +17,6 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
-  Star,
   Users,
 } from "lucide-react";
 import { FlightSearchWidget } from "@/components/FlightSearchWidget";
@@ -73,6 +72,7 @@ export default function HomePage() {
             loading="eager"
             fetchPriority="high"
             sizes="100vw"
+            quality={45}
             className="object-cover opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-manzo-navy/85 via-manzo-navy/60 to-manzo-navy" />
@@ -101,10 +101,6 @@ export default function HomePage() {
 
           {/* Trust chips sit under the search, where they reassure at the point of action */}
           <ul className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:justify-center" aria-label="Why book with Fly Manzo">
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-              <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" aria-hidden="true" />
-              {HERO_COPY.socialProof.rating} · {HERO_COPY.socialProof.reviews}
-            </li>
             {HERO_COPY.trustBadges.map((b) => (
               <li
                 key={b.title}

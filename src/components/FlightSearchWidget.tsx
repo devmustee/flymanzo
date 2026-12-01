@@ -283,7 +283,7 @@ function AirportInput({
       </button>
 
       {/* Desktop inline autocomplete (>=768px) */}
-      <div className="relative hidden min-h-[48px] items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 transition focus-within:border-manzo-blue focus-within:bg-white focus-within:ring-4 focus-within:ring-manzo-blue/10 md:flex">
+      <div className="relative hidden min-h-[48px] items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 transition focus-within:border-manzo-blue focus-within:bg-white focus-within:ring-4 focus-within:ring-manzo-blue/10 md:flex">
         <Plane className="mr-2.5 h-4 w-4 shrink-0 text-manzo-blue-ink" />
         <input
           id={id}
@@ -302,7 +302,7 @@ function AirportInput({
           }}
           placeholder={placeholder}
           autoComplete="off"
-          className="w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+          className="min-h-[46px] w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
         />
         {code && (
           <span className="ml-2 shrink-0 rounded-lg bg-manzo-tint-blue px-2 py-0.5 text-xs font-semibold tracking-wider text-manzo-blue-ink tabular-nums">
@@ -799,7 +799,7 @@ export function FlightSearchWidget({
                   type="button"
                   onClick={handleSwap}
                   aria-label="Swap departure and arrival airports"
-                  className="pressable absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card ring-2 ring-white transition hover:border-manzo-blue hover:text-manzo-blue-ink md:left-1/2 md:right-auto md:top-[calc(50%+10px)] md:h-9 md:w-9 md:-translate-x-1/2 md:-translate-y-1/2"
+                  className="pressable absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card ring-2 ring-white transition hover:border-manzo-blue hover:text-manzo-blue-ink md:left-1/2 md:right-auto md:top-[calc(50%+10px)] lg:h-9 lg:w-9 md:-translate-x-1/2 md:-translate-y-1/2"
                 >
                   <ArrowLeftRight className="h-4 w-4 rotate-90 md:rotate-0" />
                 </button>

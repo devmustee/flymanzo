@@ -1,0 +1,452 @@
+{
+ "flightRights": [
+  {
+   "id": "1",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T07:00:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T08:15:00"
+       },
+       "carrierCode": "P4",
+       "number": "7120",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "98500",
+    "grandTotal": "98500",
+    "base": "78800"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "quantity": 1
+       }
+      }
+     ],
+     "price": {
+      "total": "98500"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "P4"
+   ]
+  },
+  {
+   "id": "2",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T10:30:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T11:45:00"
+       },
+       "carrierCode": "W3",
+       "number": "301",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "112300",
+    "grandTotal": "112300",
+    "base": "89840"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "weight": 23,
+        "weightUnit": "KG"
+       }
+      }
+     ],
+     "price": {
+      "total": "112300"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "W3"
+   ]
+  },
+  {
+   "id": "3",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T13:00:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T14:15:00"
+       },
+       "carrierCode": "P4",
+       "number": "7200",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "86900",
+    "grandTotal": "86900",
+    "base": "69520"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY"
+      }
+     ],
+     "price": {
+      "total": "86900"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "P4"
+   ]
+  },
+  {
+   "id": "4",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT3H10M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T06:00:00"
+       },
+       "arrival": {
+        "iataCode": "QOW",
+        "at": "2026-12-08T09:00:00"
+       },
+       "carrierCode": "QI",
+       "number": "510",
+       "duration": "PT1H",
+       "numberOfStops": 0
+      },
+      {
+       "departure": {
+        "iataCode": "QOW",
+        "at": "2026-12-08T10:00:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T09:10:00"
+       },
+       "carrierCode": "QI",
+       "number": "511",
+       "duration": "PT1H10M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "79400",
+    "grandTotal": "79400",
+    "base": "63520"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "quantity": 1
+       }
+      },
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "quantity": 1
+       }
+      }
+     ],
+     "price": {
+      "total": "79400"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "QI"
+   ]
+  },
+  {
+   "id": "5",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T15:30:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T16:45:00"
+       },
+       "carrierCode": "W3",
+       "number": "305",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "125000",
+    "grandTotal": "125000",
+    "base": "100000"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "weight": 23,
+        "weightUnit": "KG"
+       }
+      }
+     ],
+     "price": {
+      "total": "125000"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "W3"
+   ]
+  },
+  {
+   "id": "6",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T17:00:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T18:15:00"
+       },
+       "carrierCode": "P4",
+       "number": "7130",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "94200",
+    "grandTotal": "94200",
+    "base": "75360"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "quantity": 1
+       }
+      }
+     ],
+     "price": {
+      "total": "94200"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "P4"
+   ]
+  },
+  {
+   "id": "7",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T18:45:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T20:00:00"
+       },
+       "carrierCode": "QI",
+       "number": "620",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "101800",
+    "grandTotal": "101800",
+    "base": "81440"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY"
+      }
+     ],
+     "price": {
+      "total": "101800"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "QI"
+   ]
+  },
+  {
+   "id": "8",
+   "type": "flight-offer",
+   "source": "GDS",
+   "numberOfBookableSeats": 9,
+   "itineraries": [
+    {
+     "duration": "PT1H15M",
+     "segments": [
+      {
+       "departure": {
+        "iataCode": "LOS",
+        "at": "2026-12-08T20:00:00"
+       },
+       "arrival": {
+        "iataCode": "ABV",
+        "at": "2026-12-08T21:15:00"
+       },
+       "carrierCode": "W3",
+       "number": "311",
+       "duration": "PT1H15M",
+       "numberOfStops": 0
+      }
+     ]
+    }
+   ],
+   "price": {
+    "currency": "NGN",
+    "total": "133500",
+    "grandTotal": "133500",
+    "base": "106800"
+   },
+   "travelerPricings": [
+    {
+     "travelerId": "1",
+     "travelerType": "ADULT",
+     "fareDetailsBySegment": [
+      {
+       "cabin": "ECONOMY",
+       "includedCheckedBags": {
+        "weight": 30,
+        "weightUnit": "KG"
+       }
+      }
+     ],
+     "price": {
+      "total": "133500"
+     }
+    }
+   ],
+   "validatingAirlineCodes": [
+    "W3"
+   ]
+  }
+ ],
+ "flightRightsDictionaries": {
+  "carriers": {
+   "P4": "AIR PEACE",
+   "W3": "ARIK AIR",
+   "QI": "IBOM AIR"
+  }
+ }
+}

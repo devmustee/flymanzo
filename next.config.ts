@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   images: {
     // AVIF first (smallest), WebP fallback; browsers without either get the original format.
     formats: ["image/avif", "image/webp"],
+    // 45 for photos that sit under dark overlays (the home hero); 75 is the default for everything else.
+    qualities: [45, 75],
     remotePatterns: [
       {
         protocol: "https",

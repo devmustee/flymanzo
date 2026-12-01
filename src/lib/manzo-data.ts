@@ -39,10 +39,6 @@ export const HERO_COPY = {
     { title: "Secure Booking", subtitle: "100% Protected" },
     { title: "Certified by IATA", subtitle: "Accredited Agency" },
   ],
-  socialProof: {
-    rating: "5.0 Stars",
-    reviews: "69k reviews",
-  },
 };
 
 export const WHY_CHOOSE_MANZO = [

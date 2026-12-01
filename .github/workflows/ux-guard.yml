@@ -1,0 +1,32 @@
+name: UX guard rails
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run check:colors
+      - run: npm run build
+      - name: Start the production server
+        run: |
+          npx next start -p 3002 &
+          npx wait-on -t 60000 http://localhost:3002
+      # Uses the Google Chrome preinstalled on GitHub's Ubuntu runners; no network calls leave the page
+      # (flight search is mocked, the backend and Paystack are blocked).
+      - run: npm run ux:check
+        env:
+          BASE_URL: http://localhost:3002
+      # Visual baselines are taken on macOS, so `npm run ux:visual` runs locally, not here.

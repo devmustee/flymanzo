@@ -147,11 +147,11 @@ export function Footer() {
                 flight bookings, travel support, group charters, and concierge travel services.
               </p>
               <div className="mt-6 space-y-1 text-sm text-slate-300">
-                <a href={MANZO_CONTACT.phoneHref} className="flex min-h-[36px] items-center gap-2.5 transition hover:text-white">
+                <a href={MANZO_CONTACT.phoneHref} className="flex min-h-[44px] lg:min-h-[36px] items-center gap-2.5 transition hover:text-white">
                   <Phone className="h-4 w-4 shrink-0 text-manzo-amber" />
                   {MANZO_CONTACT.phoneDisplay}
                 </a>
-                <a href={MANZO_CONTACT.emailHref} className="flex min-h-[36px] items-center gap-2.5 transition hover:text-white">
+                <a href={MANZO_CONTACT.emailHref} className="flex min-h-[44px] lg:min-h-[36px] items-center gap-2.5 transition hover:text-white">
                   <Mail className="h-4 w-4 shrink-0 text-manzo-amber" />
                   {MANZO_CONTACT.email}
                 </a>
@@ -174,7 +174,7 @@ export function Footer() {
                     <li key={link.label}>
                       <FooterAnchor
                         link={link}
-                        className="inline-flex min-h-[32px] items-center gap-1 transition hover:text-white"
+                        className="inline-flex min-h-[44px] items-center lg:min-h-[32px] gap-1 transition hover:text-white"
                       />
                     </li>
                   ))}
@@ -202,19 +202,19 @@ export function Footer() {
                   href={MANZO_CONTACT.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
+                  className="inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
                 >
                   WhatsApp
                 </a>
                 <a
                   href={MANZO_CONTACT.emailHref}
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
+                  className="inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
                 >
                   Email
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
+                  className="inline-flex min-h-[44px] lg:min-h-[36px] items-center rounded-full border border-white/15 px-3 transition hover:border-white/40 hover:text-white"
                 >
                   Support Desk
                 </Link>

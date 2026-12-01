@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:colors": "node scripts/check-colors.mjs"
+    "check:colors": "node scripts/check-colors.mjs",
+    "ux:check": "node scripts/ux-sweep.mjs",
+    "ux:visual": "playwright test",
+    "ux:visual:update": "playwright test --update-snapshots=all"
   },
   "dependencies": {
     "@paystack/inline-js": "^2.28.2",
@@ -19,6 +22,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/crypto-js": "^4.2.2",
     "@types/node": "^20",

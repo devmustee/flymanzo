@@ -56,7 +56,7 @@ export function ScrollRail({
         ))}
       </div>
       {count > 1 && (
-        <p className="mt-3 text-center text-xs font-semibold text-slate-500 tabular-nums sm:hidden" aria-hidden="true">
+        <p className="mt-3 text-center text-xs font-semibold text-slate-600 tabular-nums sm:hidden" aria-hidden="true">
           {index + 1} / {count}
         </p>
       )}

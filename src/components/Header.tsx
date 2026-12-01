@@ -150,7 +150,7 @@ export function Header() {
                 : MANZO_CONTACT.statusNotice}
             </span>
           </p>
-          <div className="hidden shrink-0 items-center gap-4 text-slate-300 md:flex">
+          <div className="hidden shrink-0 items-center gap-4 text-slate-300 lg:flex">
             <a
               href={MANZO_CONTACT.phoneHref}
               className="flex items-center gap-1.5 transition hover:text-white"

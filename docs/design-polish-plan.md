@@ -229,7 +229,7 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 - **First screen (M1).**
   - On phones, the hero is **one line of H1** and the search card. Remove the badge and the subtitle below `sm` (keep them on desktop, where there's room).
   - The Search button becomes a full-width pill (`rounded-full`, 56 px) and its bottom edge must sit above **740 px at 360 × 740**, clear of the bottom nav.
-  - One row of **verified trust chips under the card** replaces the proof row and the badge rail: IATA certified, "Talk to a person" (phone/WhatsApp), Paystack-secured payment. The rating chip stays only if the owner sources "5.0 stars (69k reviews)" (§7.2).
+  - One row of **verified trust chips under the card** replaces the proof row and the badge rail: IATA certified, "Talk to a person" (phone/WhatsApp), Paystack-secured payment. The "5.0 stars · 69k reviews" chip was removed at the owner's request.
 - **Booking hub tabs.**
   - The card's top row becomes icon-over-label product tabs: **Flights · Hotels · Rides · Visa · Tours**, horizontally scrollable on phones with a fade edge.
   - Flights holds the live search. The other tabs show a short "Book with our team" panel (what we arrange, one primary action to the service page or WhatsApp). No fake search forms.
@@ -421,6 +421,37 @@ The target is 5.5 screens or less, with the whole search card and its button in 
 - **Lighthouse on the deployed host.** 3 runs, median, mobile. Record the numbers in this doc.
 - **Real-device review** (§8). Fix what it finds before marking the round done.
 
+**Status: guard rails done; real devices and Lighthouse targets still open** (branch `design-r2/phase-6`).
+- **`npm run ux:check`** (`scripts/ux-sweep.mjs`, Playwright with the installed Chrome) checks 15 routes at 320, 375, 768 and 1440 px. It fails on:
+  - overflow;
+  - tap targets under 44 px below `lg` (inline prose links are exempt);
+  - text under 12 px;
+  - raw hex classes (it runs `check:colors`).
+
+  Flight search is served from `tests/fixtures/flight-offers.json`, and the backend, Paystack and analytics are blocked. Checkout steps are swept in their session-ended state.
+  - The first run found 351 problems, all at 768 px, which the earlier phone-only sweeps never covered:
+    - the status-bar phone and Affiliate links (now `lg` only);
+    - footer links (now 44 px below `lg`);
+    - search inputs that were 20 px tall inside 48 px boxes (now fill the box);
+    - the 36 px swap button (36 px only from `lg`).
+
+    It's now 0.
+- **`npm run ux:visual`** compares the first screen of 8 key screens at all 4 widths: home, flights, results (fixture), checkout session-ended, hotels, visa, about and contact. That's 32 macOS baselines in `tests/visual/`. Use `npm run ux:visual:update` to accept a change.
+  - The tolerance is 150 px. A 1% ratio was tried first and missed the removed rating chip, so it was too loose.
+- **CI.** `.github/workflows/ux-guard.yml` runs lint, tsc, check:colors, build and `ux:check` on pushes to `main` and on PRs. Visual diffs stay local, because the baselines are macOS renders.
+- **Lighthouse mobile, deployed host (https://flymanzo.vercel.app/, home, median of 3, 2026-12-01, before the fixes below):**
+
+  | Perf | A11y | Best practices | SEO | LCP | CLS | TBT | FCP |
+  |---|---|---|---|---|---|---|---|
+  | 88 | 96 | 79 | 100 | 2.78 s | 0.000 | 298 ms | 1.39 s |
+
+  - **A11y:** the only failure was the rail counter's contrast (slate-500 on the page tint, 4.44:1). Fixed to slate-600, which should give 100 on the next deploy.
+  - **Best practices:** both failures are Google Ads third-party cookies (`googleads.g.doubleclick.net`). They're the owner's call, so they're unchanged.
+  - **Perf and LCP:** the LCP element is the darkened hero photo, already about 10 KB; it's now at quality 45 (5.6 KB). The remaining cost is about 190 ms of unused JS, mostly the Ads tag loaded `afterInteractive`. Moving it to `lazyOnload` would likely clear 90 and 2.5 s, but could drop conversions from people who leave quickly. That's an owner decision.
+  - Re-measure after this branch deploys.
+- **Real-device review (§8): not done.** The owner or a tester needs an iPhone (Safari), a Samsung A-series (Chrome) and a ≤ 360 px Android, following the checklist in §8.
+- **Note for the owner:** airline logos are hot-linked from `images.wakanow.com` (`flight-utils.ts`). That depends on a competitor's CDN and on their permission. Self-hosting or using a licensed logo set is safer.
+
 ## 6. Sequencing & effort
 
 | Phase | Effort | Depends on | Notes |
@@ -438,7 +469,7 @@ The total is about **12 working days** for one engineer, or about 7 calendar day
 ## 7. Owner decisions needed
 
 1. **Service charge.** Is the ₦100,000 (economy) / ₦500,000 (business) per passenger charge correct and intended? Should results show it separately or all-in? What applies when the customer searches in USD, GBP or EUR?
-2. **Copy check.** Do you have a source for "5.0 stars (69k reviews)"? Should the carbon-offset text in "Why choose us" stay, or be replaced with service promises? Should it be "4,500+ destinations"?
+2. **Copy check.** Should the carbon-offset text in "Why choose us" stay, or be replaced with service promises? Should it be "4,500+ destinations"?
 3. **Assets.** The original vector logo, and approval to commission or license 5 service photos plus 6 destination photos for the route rail (budget and source).
 4. **Trust chips.** Which of these can we show under the search card: IATA certified (yes, already stated), 24/7 support (only if true), number of travellers served (only with a source)?
 5. **Facts we may state.** Any numbers for service pages (visa countries, airport-pickup cities, office hours) need your sign-off; none will be invented.
