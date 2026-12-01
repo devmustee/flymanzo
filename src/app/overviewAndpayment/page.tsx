@@ -25,11 +25,13 @@ import {
 import { MANZO_API, MANZO_CONTACT } from "@/lib/manzo-data";
 import {
   formatCurrency,
+  formatDurationMinutes,
   formatShortDate,
   formatTime,
   getFlightClassSurcharge,
   getOfferPrice,
   buildResultsHref,
+  parseDurationToMinutes,
 } from "@/lib/flight-utils";
 import type { BookingSessionState, FlightOffer } from "@/types/flight";
 
@@ -509,14 +511,15 @@ function OverviewPaymentContent() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Itinerary & Passenger Review */}
           <div className="space-y-6 lg:col-span-8">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h1 className="text-h1 font-extrabold text-slate-900">
-                Review Your Flight &amp; Passengers
-              </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                Reservation ID:{" "}
-                {bookingState?.reservedId || reservedIdParam || "Pending"}
-              </p>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h1 className="text-h1 font-extrabold text-slate-900">
+                  Review Your Flight &amp; Passengers
+                </h1>
+                <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-700">
+                  Ref: {bookingState?.reservedId || reservedIdParam || "Pending"}
+                </span>
+              </div>
 
               <div className="mt-5 space-y-4">
                 {offer?.itineraries.map((itinerary, idx) => (
@@ -524,29 +527,45 @@ function OverviewPaymentContent() {
                     key={idx}
                     className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"
                   >
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-manzo-blue-ink">
-                      Itinerary {idx + 1}
-                    </p>
-                    {itinerary.segments.map((seg) => (
-                      <div
-                        key={seg.id}
-                        className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
-                      >
-                        <div>
-                          <span className="font-extrabold text-slate-900">
-                            {seg.departure.iataCode} → {seg.arrival.iataCode}
-                          </span>
-                          <span className="ml-2 text-xs text-slate-500">
-                            ({seg.carrierCode} {seg.number})
-                          </span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-manzo-blue-ink">
+                        {offer.itineraries.length === 2
+                          ? idx === 0
+                            ? "Outbound Flight"
+                            : "Return Flight"
+                          : offer.itineraries.length === 1
+                            ? "Flight Itinerary"
+                            : `Flight ${idx + 1}`}
+                      </p>
+                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                        {formatDurationMinutes(parseDurationToMinutes(itinerary.duration))}
+                      </span>
+                    </div>
+                    {itinerary.segments.map((seg) => {
+                      const carrierName =
+                        bookingState?.dictionaries?.carriers?.[seg.carrierCode] ||
+                        seg.carrierCode;
+                      return (
+                        <div
+                          key={seg.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
+                        >
+                          <div>
+                            <span className="font-extrabold text-slate-900">
+                              {seg.departure.iataCode} → {seg.arrival.iataCode}
+                            </span>
+                            <span className="ml-2 text-xs font-medium text-slate-500">
+                              {carrierName} · {seg.carrierCode} {seg.number}
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-slate-700 tabular-nums">
+                            {formatShortDate(seg.departure.at)} ·{" "}
+                            {formatTime(seg.departure.at)} –{" "}
+                            {formatTime(seg.arrival.at)}
+                          </div>
                         </div>
-                        <div className="text-xs font-semibold text-slate-700">
-                          {formatShortDate(seg.departure.at)} ·{" "}
-                          {formatTime(seg.departure.at)} –{" "}
-                          {formatTime(seg.arrival.at)}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ))}
               </div>
@@ -590,20 +609,20 @@ function OverviewPaymentContent() {
               <div className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <span>Base Airfare</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Service &amp; Class Surcharge</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(surcharge, currency)}
                   </span>
                 </div>
                 {selectedExtras.length > 0 && (
                   <div className="flex justify-between text-slate-600">
                     <span>Add-ons ({selectedExtras.length})</span>
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-slate-900 tabular-nums">
                       {formatCurrency(extrasTotal, currency)}
                     </span>
                   </div>
@@ -633,7 +652,7 @@ function OverviewPaymentContent() {
                 type="button"
                 onClick={handlePayNow}
                 disabled={processing}
-                className="pressable mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-6 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-400"
+                className="pressable mt-5 hidden w-full items-center justify-center gap-2 rounded-xl bg-manzo-blue px-6 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-manzo-blue-dark disabled:cursor-not-allowed disabled:bg-slate-400 lg:inline-flex"
               >
                 {processing ? (
                   <>

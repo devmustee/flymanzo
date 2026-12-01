@@ -225,3 +225,26 @@ p {
   width: 0 !important;
   border: none !important;
 }
+
+/* Consistent form control accent across filter panels, extras, and toggles */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--manzo-blue);
+}
+
+/* Clean boarding-pass / itinerary printing */
+@media print {
+  header,
+  footer,
+  [data-mobile-nav],
+  [data-pwa-prompt],
+  [data-print-hidden] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  main {
+    padding-bottom: 0 !important;
+  }
+}

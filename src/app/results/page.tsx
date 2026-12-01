@@ -18,6 +18,7 @@ import {
   Plane,
   RefreshCw,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { BookingStepper } from "@/components/BookingStepper";
 import { ResultsSkeleton } from "@/components/RouteSkeletons";
@@ -28,6 +29,8 @@ import { OfferCard } from "./OfferCard";
 import { MANZO_API, MANZO_CONTACT } from "@/lib/manzo-data";
 import {
   extractAirlineCodes,
+  formatCurrency,
+  formatDurationMinutes,
   getItineraryStops,
   getOfferCheckedBagWeight,
   getOfferDepartureMinutes,
@@ -239,6 +242,23 @@ function ResultsContent() {
     return Array.from(map.entries());
   }, [offers, dictionaries]);
 
+  const filterStats = useMemo(() => {
+    const stopCounts: Record<number, number> = { 0: 0, 1: 0, 2: 0 };
+    const airlineCounts: Record<string, number> = {};
+    let checkedBagCount = 0;
+
+    for (const offer of offers) {
+      const maxStops = Math.max(...offer.itineraries.map((it) => getItineraryStops(it)));
+      const cat = maxStops >= 2 ? 2 : maxStops;
+      stopCounts[cat] = (stopCounts[cat] || 0) + 1;
+      for (const code of extractAirlineCodes(offer)) {
+        airlineCounts[code] = (airlineCounts[code] || 0) + 1;
+      }
+      if (getOfferCheckedBagWeight(offer) >= 20) checkedBagCount += 1;
+    }
+    return { stopCounts, airlineCounts, checkedBagCount };
+  }, [offers]);
+
   const filteredAndSorted = useMemo(() => {
     const filtered = offers.filter((offer) => {
       if (selectedAirlines.length > 0) {
@@ -290,6 +310,27 @@ function ResultsContent() {
     timeWindow,
     sortBy,
   ]);
+
+  const sortInsights = useMemo(() => {
+    const pool = filteredAndSorted.length > 0 ? filteredAndSorted : offers;
+    if (pool.length === 0) return { cheapest: "", quickest: "" };
+    let minPrice = Infinity;
+    let minDur = Infinity;
+    let priceCurrency = currency;
+    for (const o of pool) {
+      const p = getOfferPrice(o);
+      if (p < minPrice) {
+        minPrice = p;
+        priceCurrency = o.price?.currency || currency;
+      }
+      const d = getOfferTotalDuration(o);
+      if (d > 0 && d < minDur) minDur = d;
+    }
+    return {
+      cheapest: Number.isFinite(minPrice) ? formatCurrency(minPrice, priceCurrency) : "",
+      quickest: Number.isFinite(minDur) ? formatDurationMinutes(minDur) : "",
+    };
+  }, [filteredAndSorted, offers, currency]);
 
   // Show the compact sticky summary on mobile once the full summary card scrolls away
   useEffect(() => {
@@ -576,6 +617,8 @@ function ResultsContent() {
             <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <ResultsFilterPanel
                 availableAirlines={availableAirlines}
+                stopCounts={filterStats.stopCounts}
+                airlineCounts={filterStats.airlineCounts}
                 selectedAirlines={selectedAirlines}
                 setSelectedAirlines={setSelectedAirlines}
                 selectedStops={selectedStops}
@@ -592,23 +635,40 @@ function ResultsContent() {
           {/* Results Column */}
           <div className="lg:col-span-9">
             {/* Sort Tabs */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-card">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-card">
               <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
-                {SORT_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    aria-pressed={sortBy === tab.id}
-                    onClick={() => setSortBy(tab.id)}
-                    className={`pressable min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
-                      sortBy === tab.id
-                        ? "bg-[#1A73E8] text-white shadow-card"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                {SORT_TABS.map((tab) => {
+                  const sub =
+                    tab.id === "cheapest"
+                      ? sortInsights.cheapest
+                      : tab.id === "quickest"
+                        ? sortInsights.quickest
+                        : "";
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={sortBy === tab.id}
+                      onClick={() => setSortBy(tab.id)}
+                      className={`pressable min-h-[44px] shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:px-4 sm:text-sm ${
+                        sortBy === tab.id
+                          ? "bg-manzo-blue text-white shadow-card"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {sub && (
+                        <span
+                          className={`ml-1.5 font-semibold tabular-nums ${
+                            sortBy === tab.id ? "text-white/90" : "text-slate-400"
+                          }`}
+                        >
+                          · {sub}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
               {!loading && !error && (
                 <span className="px-3 text-xs font-semibold text-slate-500 tabular-nums">
@@ -617,6 +677,79 @@ function ResultsContent() {
                 </span>
               )}
             </div>
+
+            {/* One-tap quick filters & active filter chips */}
+            {!loading && !error && offers.length > 0 && (
+              <div className="no-scrollbar mb-4 flex items-center gap-2 overflow-x-auto pb-0.5">
+                {filterStats.stopCounts[0] > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={selectedStops.includes(0)}
+                    onClick={() =>
+                      setSelectedStops((prev) =>
+                        prev.includes(0) ? prev.filter((s) => s !== 0) : [...prev, 0],
+                      )
+                    }
+                    className={`pressable inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      selectedStops.includes(0)
+                        ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    }`}
+                  >
+                    Non-stop ({filterStats.stopCounts[0]})
+                  </button>
+                )}
+                {filterStats.checkedBagCount > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={minBagWeight >= 20}
+                    onClick={() => setMinBagWeight((w) => (w >= 20 ? 0 : 20))}
+                    className={`pressable inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      minBagWeight >= 20
+                        ? "border-manzo-blue bg-manzo-tint-blue text-manzo-blue-ink"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    }`}
+                  >
+                    Checked bag ({filterStats.checkedBagCount})
+                  </button>
+                )}
+                {selectedAirlines.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() =>
+                      setSelectedAirlines((prev) => prev.filter((c) => c !== code))
+                    }
+                    className="pressable inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold text-manzo-blue-ink"
+                  >
+                    <span>{dictionaries.carriers?.[code] || code}</span>
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ))}
+                {timeWindow.map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() =>
+                      setTimeWindow((prev) => prev.filter((t) => t !== slot))
+                    }
+                    className="pressable inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-manzo-blue bg-manzo-tint-blue px-3 py-1.5 text-xs font-bold capitalize text-manzo-blue-ink"
+                  >
+                    <span>{slot}</span>
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ))}
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="shrink-0 px-2 text-xs font-bold text-manzo-blue-ink hover:underline"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Loading Skeletons */}
             {loading && (
@@ -787,7 +920,7 @@ function ResultsContent() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(false)}
-            className="pressable min-h-[48px] w-full rounded-xl bg-[#1A73E8] py-3 text-base font-bold text-white hover:bg-[#1557B0]"
+            className="pressable min-h-[48px] w-full rounded-xl bg-manzo-blue py-3 text-base font-bold text-white transition hover:bg-manzo-blue-dark"
           >
             Show {filteredAndSorted.length}{" "}
             {filteredAndSorted.length === 1 ? "Flight" : "Flights"}
@@ -796,6 +929,8 @@ function ResultsContent() {
       >
         <ResultsFilterPanel
           availableAirlines={availableAirlines}
+          stopCounts={filterStats.stopCounts}
+          airlineCounts={filterStats.airlineCounts}
           selectedAirlines={selectedAirlines}
           setSelectedAirlines={setSelectedAirlines}
           selectedStops={selectedStops}
@@ -844,6 +979,8 @@ function NearbyDates({
 
 interface ResultsFilterPanelProps {
   availableAirlines: [string, string][];
+  stopCounts: Record<number, number>;
+  airlineCounts: Record<string, number>;
   selectedAirlines: string[];
   setSelectedAirlines: React.Dispatch<React.SetStateAction<string[]>>;
   selectedStops: number[];
@@ -857,6 +994,8 @@ interface ResultsFilterPanelProps {
 
 function ResultsFilterPanel({
   availableAirlines,
+  stopCounts,
+  airlineCounts,
   selectedAirlines,
   setSelectedAirlines,
   selectedStops,
@@ -901,21 +1040,28 @@ function ResultsFilterPanel({
           ].map((opt) => (
             <label
               key={opt.value}
-              className="flex cursor-pointer items-center gap-2.5 text-sm"
+              className="flex min-h-[32px] cursor-pointer items-center justify-between gap-2.5 text-sm"
             >
-              <input
-                type="checkbox"
-                checked={selectedStops.includes(opt.value)}
-                onChange={() =>
-                  setSelectedStops((prev) =>
-                    prev.includes(opt.value)
-                      ? prev.filter((x) => x !== opt.value)
-                      : [...prev, opt.value],
-                  )
-                }
-                className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink"
-              />
-              <span className="font-medium text-slate-700">{opt.label}</span>
+              <span className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={selectedStops.includes(opt.value)}
+                  onChange={() =>
+                    setSelectedStops((prev) =>
+                      prev.includes(opt.value)
+                        ? prev.filter((x) => x !== opt.value)
+                        : [...prev, opt.value],
+                    )
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink"
+                />
+                <span className="font-medium text-slate-700">{opt.label}</span>
+              </span>
+              {typeof stopCounts[opt.value] === "number" && (
+                <span className="text-xs font-semibold text-slate-400 tabular-nums">
+                  {stopCounts[opt.value]}
+                </span>
+              )}
             </label>
           ))}
         </div>
@@ -931,23 +1077,30 @@ function ResultsFilterPanel({
             {availableAirlines.map(([code, name]) => (
               <label
                 key={code}
-                className="flex cursor-pointer items-center gap-2.5 text-sm"
+                className="flex min-h-[32px] cursor-pointer items-center justify-between gap-2.5 text-sm"
               >
-                <input
-                  type="checkbox"
-                  checked={selectedAirlines.includes(code)}
-                  onChange={() =>
-                    setSelectedAirlines((prev) =>
-                      prev.includes(code)
-                        ? prev.filter((x) => x !== code)
-                        : [...prev, code],
-                    )
-                  }
-                  className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink"
-                />
-                <span className="truncate font-medium text-slate-700">
-                  {name}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={selectedAirlines.includes(code)}
+                    onChange={() =>
+                      setSelectedAirlines((prev) =>
+                        prev.includes(code)
+                          ? prev.filter((x) => x !== code)
+                          : [...prev, code],
+                      )
+                    }
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-manzo-blue-ink"
+                  />
+                  <span className="truncate font-medium text-slate-700">
+                    {name}
+                  </span>
                 </span>
+                {typeof airlineCounts[code] === "number" && (
+                  <span className="shrink-0 text-xs font-semibold text-slate-400 tabular-nums">
+                    {airlineCounts[code]}
+                  </span>
+                )}
               </label>
             ))}
           </div>

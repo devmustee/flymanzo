@@ -45,7 +45,7 @@ export default function HomePage() {
   return (
     <div className="bg-white">
       {/* HERO SECTION + FLIGHT SEARCH WIDGET */}
-      <section className="relative overflow-hidden bg-[#0A192F] pb-12 pt-8 text-white sm:pb-20 sm:pt-14">
+      <section className="relative overflow-hidden bg-manzo-navy pb-10 pt-5 text-white sm:pb-16 sm:pt-12">
         <div className="absolute inset-0">
           <Image
             src="/media/img4.jpg"
@@ -54,31 +54,46 @@ export default function HomePage() {
             loading="eager"
             fetchPriority="high"
             sizes="100vw"
-            className="object-cover opacity-60"
+            className="object-cover opacity-55"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0A192F]/80 via-[#0A192F]/55 to-[#0A192F]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-manzo-navy/85 via-manzo-navy/60 to-manzo-navy" />
           <div className="absolute inset-x-0 top-0 h-[60%] bg-[radial-gradient(ellipse_at_top,rgba(26,115,232,0.28),transparent_65%)]" />
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#FFE404] backdrop-blur-sm">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wide text-manzo-gold backdrop-blur-sm sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{HERO_COPY.badge}</span>
             </div>
 
-            <h1 className="mt-4 text-display font-extrabold tracking-tight text-white">
+            <h1 className="mt-2.5 text-display font-extrabold tracking-tight text-white sm:mt-4">
               {HERO_COPY.headline}
             </h1>
 
-            <p className="mx-auto mt-3 max-w-xl text-body text-slate-200 sm:mt-4 sm:text-lg">
+            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-200 sm:mt-3.5 sm:text-lg">
               {HERO_COPY.subtitle}
             </p>
 
-            {/* Verified Trust Badges */}
-            <div className="no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-auto sm:mt-6 sm:flex-wrap sm:justify-center sm:gap-2.5 sm:overflow-visible sm:px-0 lg:-mx-24 lg:flex-nowrap">
+            {/* Concise 1-line mobile proof strip keeps the Search Flights CTA visible in the first viewport */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-200 sm:hidden">
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" />
+                {HERO_COPY.socialProof.rating} ({HERO_COPY.socialProof.reviews})
+              </span>
+              <span aria-hidden="true" className="text-white/35">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
+                500+ Airlines · IATA Certified
+              </span>
+            </div>
+
+            {/* Desktop Verified Trust Badges */}
+            <div className="mt-6 hidden flex-wrap items-center justify-center gap-2.5 sm:flex lg:-mx-24 lg:flex-nowrap">
               <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-                <Star className="h-3.5 w-3.5 fill-[#FFE404] text-[#FFE404]" />
+                <Star className="h-3.5 w-3.5 fill-manzo-gold text-manzo-gold" />
                 <span>
                   {HERO_COPY.socialProof.rating} · {HERO_COPY.socialProof.reviews}
                 </span>
@@ -88,7 +103,7 @@ export default function HomePage() {
                   key={b.title}
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-sm"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#ED9B0E]" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
                   <span>
                     {b.title} — {b.subtitle}
                   </span>
@@ -98,70 +113,108 @@ export default function HomePage() {
           </div>
 
           {/* Integrated Mobile-First Flight Booking Widget */}
-          <div className="mt-7 sm:mt-10">
+          <div className="mt-4 sm:mt-8">
             <FlightSearchWidget />
+          </div>
+
+          {/* Mobile trust badges tucked neatly under the search widget */}
+          <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 sm:hidden">
+            {HERO_COPY.trustBadges.map((b) => (
+              <div
+                key={b.title}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur-sm"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-manzo-amber" />
+                <span>
+                  {b.title} — {b.subtitle}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* POPULAR ROUTES (LIVE SEARCH LAUNCHERS - NO FABRICATED PRICES) */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      {/* POPULAR ROUTES (AVIATION CORRIDOR CARDS — SNAP RAIL ON MOBILE) */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-manzo-blue-ink">
               Flight Offer Deals
             </span>
-            <h2 className="mt-1.5 text-h2 font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-1 text-h2 font-extrabold tracking-tight text-slate-900">
               Competitive fares for your route-specific searches.
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-slate-600">
               Tap a route below to query live airline availability and current GDS fares.
             </p>
           </div>
           <Link
             href="/flights"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:border-[#1A73E8] hover:text-manzo-blue-ink"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-800 transition hover:border-manzo-blue hover:text-manzo-blue-ink sm:text-sm"
           >
             View All Flight Options
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {POPULAR_ROUTES.map((route) => {
             const href = `/results?tripType=one-way&from=${route.fromCode}&to=${route.toCode}&date=${defaultSearchDate}&adults=1&children=0&infants=0&class=ECONOMY&flexible=false&currency=NGN`;
+            const isIntl = route.category === "International";
             return (
               <Link
                 key={`${route.fromCode}-${route.toCode}`}
                 href={href}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition pressable hover:-translate-y-0.5 hover:border-[#1A73E8]/40 hover:shadow-raised"
+                className="group flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition pressable hover:-translate-y-0.5 hover:border-manzo-blue/40 hover:shadow-raised sm:w-auto sm:max-w-none"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                  <Image
-                    src={route.image}
-                    alt={`${route.fromCity} to ${route.toCity} flights`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                  <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-card">
-                    {route.category}
-                  </span>
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between text-white">
-                    <div className="flex items-center gap-2 text-base font-extrabold sm:text-lg">
-                      <span>{route.fromCity}</span>
-                      <Plane className="h-4 w-4 text-[#FFE404]" />
-                      <span>{route.toCity}</span>
-                    </div>
-                    <span className="rounded-lg bg-white/20 px-2.5 py-1 text-xs font-bold backdrop-blur-sm tabular-nums">
-                      {route.fromCode} → {route.toCode}
+                <div className="hero-surface px-4 py-4 text-white sm:px-5 sm:py-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                        isIntl
+                          ? "bg-manzo-amber/20 text-manzo-gold ring-1 ring-manzo-amber/30"
+                          : "bg-white/10 text-slate-200 ring-1 ring-white/15"
+                      }`}
+                    >
+                      {route.category}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                      Live GDS
                     </span>
                   </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-mono text-2xl font-extrabold tracking-wider text-white sm:text-[1.75rem]">
+                        {route.fromCode}
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-300">
+                        {route.fromCity}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-1 items-center px-1" aria-hidden="true">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
+                      <div className="relative h-px flex-1 border-t border-dashed border-white/35">
+                        <Plane className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 text-manzo-gold transition-transform duration-300 group-hover:translate-x-[-35%]" />
+                      </div>
+                      <span className="h-1.5 w-1.5 rounded-full bg-manzo-gold" />
+                    </div>
+
+                    <div className="text-right">
+                      <p className="font-mono text-2xl font-extrabold tracking-wider text-white sm:text-[1.75rem]">
+                        {route.toCode}
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-300">
+                        {route.toCity}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-3 p-4">
+
+                <div className="flex flex-1 items-center justify-between gap-3 p-4">
                   <p className="text-xs leading-relaxed text-slate-600">{route.description}</p>
-                  <span className="shrink-0 text-xs font-bold text-manzo-blue-ink group-hover:underline">
+                  <span className="shrink-0 rounded-lg bg-manzo-tint-blue px-2.5 py-1.5 text-xs font-bold text-manzo-blue-ink transition group-hover:bg-manzo-blue group-hover:text-white">
                     Search →
                   </span>
                 </div>
@@ -172,7 +225,7 @@ export default function HomePage() {
       </section>
 
       {/* SERVICES SHOWCASE ("One place for the whole journey.") */}
-      <section className="bg-[#F1F4F9] py-14 sm:py-20">
+      <section className="bg-manzo-tint-slate py-12 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-manzo-blue-ink">
@@ -181,32 +234,32 @@ export default function HomePage() {
             <h2 className="mt-2 text-h2 font-extrabold tracking-tight text-slate-900">
               One place for the whole journey.
             </h2>
-            <p className="mt-3 text-body text-slate-600">
+            <p className="mt-2.5 text-body text-slate-600">
               Book the pieces you need or hand us the full plan. We keep the moving parts moving.
             </p>
           </div>
 
-          <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-5 lg:grid-cols-3">
             {MANZO_SERVICES.map((service) => (
               <div
                 key={service.id}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-card transition hover:-translate-y-0.5 hover:border-[#1A73E8]/30 hover:shadow-raised"
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-manzo-blue/30 hover:shadow-raised sm:p-6"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F3F7FF] text-manzo-blue-ink transition group-hover:bg-[#1A73E8] group-hover:text-white">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-manzo-tint-blue text-manzo-blue-ink transition group-hover:bg-manzo-blue group-hover:text-white sm:h-11 sm:w-11">
                       {(() => {
                         const Icon = SERVICE_ICONS[service.id] ?? Plane;
                         return <Icon className="h-5 w-5" />;
                       })()}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs ${
                         service.status === "Live"
                           ? "bg-emerald-50 text-emerald-700"
                           : service.status === "Maintenance"
                           ? "bg-amber-50 text-amber-800"
-                          : "bg-[#F3F7FF] text-manzo-blue-ink"
+                          : "bg-manzo-tint-blue text-manzo-blue-ink"
                       }`}
                     >
                       <span
@@ -216,27 +269,27 @@ export default function HomePage() {
                             ? "bg-emerald-500"
                             : service.status === "Maintenance"
                             ? "bg-amber-500"
-                            : "bg-[#1A73E8]"
+                            : "bg-manzo-blue"
                         }`}
                       />
-                      {service.status === "Maintenance"
-                        ? "Concierge / Maintenance"
-                        : service.status}
+                      {service.status === "Maintenance" ? "Concierge" : service.status}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-slate-900">{service.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  <h3 className="mt-3 text-base font-bold text-slate-900 sm:mt-4 sm:text-lg">
+                    {service.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:mt-1.5 sm:text-sm">
                     {service.description}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-slate-100 pt-4">
+                <div className="mt-4 border-t border-slate-100 pt-3 sm:mt-6 sm:pt-4">
                   <Link
                     href={service.href}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-manzo-blue-ink transition hover:gap-2.5"
+                    className="inline-flex min-h-[40px] items-center gap-1 text-xs font-bold text-manzo-blue-ink transition hover:gap-2 sm:min-h-[44px] sm:gap-1.5 sm:text-sm sm:hover:gap-2.5"
                   >
                     {service.cta}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Link>
                 </div>
               </div>
@@ -246,21 +299,21 @@ export default function HomePage() {
       </section>
 
       {/* WHY CHOOSE MANZO */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           <div className="lg:col-span-5">
-            <span className="inline-flex items-center rounded-full bg-[#FFF4E1] px-3.5 py-1 text-xs font-bold text-[#B45309]">
+            <span className="inline-flex items-center rounded-full bg-manzo-tint-amber px-3.5 py-1 text-xs font-bold text-amber-800">
               Why Choose Us
             </span>
-            <h2 className="mt-4 text-h2 font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-3 text-h2 font-extrabold tracking-tight text-slate-900 sm:mt-4">
               Dare to live the life you&apos;ve always wanted
             </h2>
-            <p className="mt-4 text-body leading-relaxed text-slate-600">
+            <p className="mt-3 text-body leading-relaxed text-slate-600 sm:mt-4">
               Discover how you can offset your adventure&apos;s carbon emissions and support the
               sustainable initiatives practiced by our operators worldwide.
             </p>
 
-            <div className="mt-7 flex items-center gap-4 rounded-2xl border border-slate-200 bg-[#F3F7FF] p-4">
+            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-slate-200 bg-manzo-tint-blue p-4 sm:mt-7">
               <div className="shrink-0 rounded-xl bg-white p-2 shadow-card">
                 <IataLogo className="h-10 w-auto" />
               </div>
@@ -275,26 +328,33 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-7">
             {WHY_CHOOSE_MANZO.map((card) => (
               <div
                 key={card.id}
-                className={`group overflow-hidden rounded-2xl border p-4 transition hover:shadow-raised sm:p-5 ${
+                className={`group w-[76vw] max-w-[290px] shrink-0 snap-start overflow-hidden rounded-2xl border p-4 shadow-card transition hover:shadow-raised sm:w-auto sm:max-w-none sm:p-5 ${
                   card.highlight
-                    ? "border-[#FFE404] bg-[#FFE404]/15"
+                    ? "border-manzo-amber/40 bg-gradient-to-br from-manzo-tint-amber/70 via-white to-white"
                     : "border-slate-200 bg-white"
                 }`}
               >
-                <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100">
+                <div className="relative mb-3.5 aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100 sm:mb-4">
                   <Image
                     src={card.image}
                     alt={card.title}
                     fill
-                    sizes="(max-width: 640px) 100vw, 350px"
+                    sizes="(max-width: 640px) 76vw, 350px"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
                 </div>
-                <h3 className="text-base font-extrabold text-slate-900">{card.title}</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900">{card.title}</h3>
+                  {card.highlight && (
+                    <span className="shrink-0 rounded-full bg-manzo-tint-amber px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                      Featured
+                    </span>
+                  )}
+                </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                   {card.description}
                 </p>

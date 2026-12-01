@@ -90,17 +90,20 @@ export function PwaProvider() {
   }
 
   return (
-    <div className="fixed bottom-[4.5rem] left-3 right-3 z-40 mx-auto max-w-md md:bottom-5 md:left-auto md:right-5">
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#0A192F] p-3.5 text-white shadow-overlay">
+    <div
+      data-pwa-prompt
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 mx-auto max-w-md md:bottom-5 md:left-auto md:right-5"
+    >
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-manzo-navy p-3.5 text-white shadow-overlay">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold text-[#FFE404]">Fly Manzo App</p>
+          <p className="text-xs font-extrabold text-manzo-gold">Fly Manzo App</p>
           {deferredPrompt ? (
             <p className="mt-0.5 text-xs text-slate-200">
               Install for faster flight search and offline airport access.
             </p>
           ) : (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-200">
-              Tap <Share className="inline h-3.5 w-3.5 text-[#ED9B0E]" /> then{" "}
+              Tap <Share className="inline h-3.5 w-3.5 text-manzo-amber" /> then{" "}
               <strong>Add to Home Screen</strong>
             </p>
           )}
@@ -111,7 +114,7 @@ export function PwaProvider() {
             <button
               type="button"
               onClick={handleInstall}
-              className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[#1A73E8] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1256B8]"
+              className="pressable inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-manzo-blue px-3 py-2 text-xs font-bold text-white transition hover:bg-manzo-blue-dark"
             >
               <Download className="h-3.5 w-3.5" />
               Install

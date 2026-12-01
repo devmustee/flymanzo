@@ -15,6 +15,7 @@ import {
   Clock,
   Briefcase,
   AlertCircle,
+  X,
 } from "lucide-react";
 import { useCurrency } from "@/components/CurrencyProvider";
 import { MobileSheet } from "@/components/MobileSheet";
@@ -170,6 +171,7 @@ function AirportInput({
     if (!q) return POPULAR_AIRPORTS;
     const pool = airports.length > 0 ? airports : POPULAR_AIRPORTS;
     const exactCode: AirportRecord[] = [];
+    const prefixMatch: AirportRecord[] = [];
     const partial: AirportRecord[] = [];
 
     for (const item of pool) {
@@ -178,12 +180,14 @@ function AirportInput({
       const name = item.Airport_name?.toLowerCase() || "";
       if (iata === q) {
         exactCode.push(item);
-      } else if (iata.startsWith(q) || loc.includes(q) || name.includes(q)) {
+      } else if (iata.startsWith(q) || loc.startsWith(q)) {
+        if (prefixMatch.length < 8) prefixMatch.push(item);
+      } else if (partial.length < 8 && (loc.includes(q) || name.includes(q))) {
         partial.push(item);
       }
-      if (exactCode.length + partial.length >= 12) break;
+      if (exactCode.length >= 8) break;
     }
-    return [...exactCode, ...partial].slice(0, 8);
+    return [...exactCode, ...prefixMatch, ...partial].slice(0, 8);
   }, [query, airports]);
 
   const selectAirport = (airport: AirportRecord) => {
@@ -198,36 +202,43 @@ function AirportInput({
     <div ref={containerRef} className="relative">
       <label
         htmlFor={id}
-        className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500"
+        className="mb-1 hidden text-xs font-bold uppercase tracking-wider text-slate-500 md:block"
       >
         {label}
       </label>
 
-      {/* Mobile trigger button (<768px) */}
+      {/* Mobile trigger button (<768px): boarding-card layout with left IATA chip so right-edge swap never collides */}
       <button
         type="button"
         onClick={handleOpen}
-        className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left transition active:bg-white md:hidden"
+        aria-label={`${label}: ${query || placeholder}`}
+        className="pressable flex min-h-[54px] w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 pr-12 text-left transition active:border-manzo-blue active:bg-white md:hidden"
       >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <Plane className="h-4 w-4 shrink-0 text-manzo-blue-ink" />
+        {code ? (
+          <span className="inline-flex h-8 min-w-[3rem] shrink-0 items-center justify-center rounded-lg bg-manzo-tint-blue px-2 text-xs font-extrabold tracking-wider text-manzo-blue-ink tabular-nums">
+            {code}
+          </span>
+        ) : (
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-500">
+            <Plane className="h-4 w-4" aria-hidden="true" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            {label}
+          </span>
           <span
-            className={`truncate text-sm ${
-              query ? "font-semibold text-slate-900" : "text-slate-400"
+            className={`block truncate text-sm ${
+              query ? "font-bold text-slate-900" : "font-medium text-slate-400"
             }`}
           >
             {query || placeholder}
           </span>
         </span>
-        {code && (
-          <span className="ml-2 shrink-0 rounded-lg bg-[#F3F7FF] px-2 py-0.5 text-xs font-bold text-manzo-blue-ink">
-            {code}
-          </span>
-        )}
       </button>
 
       {/* Desktop inline autocomplete (>=768px) */}
-      <div className="relative hidden min-h-[46px] items-center rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 transition focus-within:border-[#1A73E8] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#1A73E8]/10 md:flex">
+      <div className="relative hidden min-h-[48px] items-center rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 transition focus-within:border-manzo-blue focus-within:bg-white focus-within:ring-4 focus-within:ring-manzo-blue/10 md:flex">
         <Plane className="mr-2.5 h-4 w-4 shrink-0 text-manzo-blue-ink" />
         <input
           id={id}
@@ -249,7 +260,7 @@ function AirportInput({
           className="w-full bg-transparent text-sm font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
         />
         {code && (
-          <span className="ml-2 shrink-0 rounded-lg bg-[#F3F7FF] px-2 py-0.5 text-xs font-bold text-manzo-blue-ink">
+          <span className="ml-2 shrink-0 rounded-lg bg-manzo-tint-blue px-2 py-0.5 text-xs font-extrabold tracking-wider text-manzo-blue-ink tabular-nums">
             {code}
           </span>
         )}
@@ -318,6 +329,19 @@ function AirportInput({
               spellCheck={false}
               className="w-full bg-transparent text-base font-semibold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
             />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  onSelect("", "");
+                }}
+                className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
           <div>
@@ -626,59 +650,65 @@ export function FlightSearchWidget({
       }`}
     >
       {/* Top Mode Tabs */}
-      <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist">
+      <div className="mb-3.5 flex flex-col gap-2.5 border-b border-slate-100 pb-3.5 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:pb-4">
+        <div
+          className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-flex"
+          role="tablist"
+          aria-label="Booking tools"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "flights"}
             onClick={() => setActiveTab("flights")}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
               activeTab === "flights"
-                ? "bg-[#1A73E8] text-white shadow-card"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-manzo-blue text-white shadow-card"
+                : "text-slate-600 hover:text-slate-950"
             }`}
           >
-            <Plane className="h-4 w-4" />
-            Flights
+            <Plane className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span>Flights</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "manage"}
             onClick={() => setActiveTab("manage")}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
               activeTab === "manage"
-                ? "bg-[#1A73E8] text-white shadow-card"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-manzo-blue text-white shadow-card"
+                : "text-slate-600 hover:text-slate-950"
             }`}
           >
-            <Briefcase className="h-4 w-4" />
-            Manage booking
+            <Briefcase className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span>
+              Manage<span className="hidden min-[440px]:inline"> booking</span>
+            </span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "checkin"}
             onClick={() => setActiveTab("checkin")}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`pressable inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:min-h-[42px] sm:px-4 sm:text-sm ${
               activeTab === "checkin"
-                ? "bg-[#1A73E8] text-white shadow-card"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-manzo-blue text-white shadow-card"
+                : "text-slate-600 hover:text-slate-950"
             }`}
           >
-            <Clock className="h-4 w-4" />
-            Check-in
+            <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span>Check-in</span>
           </button>
         </div>
 
         {activeTab === "flights" && (
-          <label className="inline-flex cursor-pointer items-center gap-2 self-start text-xs font-semibold text-slate-600 sm:self-auto">
+          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 sm:self-auto">
             <input
               type="checkbox"
               checked={flexible}
               onChange={(e) => setFlexible(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink focus:ring-[#1A73E8]"
+              className="h-4 w-4 rounded border-slate-300 text-manzo-blue-ink focus:ring-manzo-blue"
             />
             Flexible dates
           </label>
@@ -689,7 +719,7 @@ export function FlightSearchWidget({
       {activeTab === "flights" && (
         <form onSubmit={handleSubmit} noValidate>
           {/* Trip Type Selector */}
-          <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="mb-3.5 grid grid-cols-3 gap-1 rounded-xl bg-slate-100/90 p-1 sm:mb-4 sm:inline-flex">
             {(
               [
                 { id: "one-way", label: "One way" },
@@ -700,11 +730,12 @@ export function FlightSearchWidget({
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={tripType === opt.id}
                 onClick={() => setTripType(opt.id)}
-                className={`pressable min-h-[44px] rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`pressable min-h-[38px] rounded-lg px-2.5 py-1.5 text-xs font-bold transition sm:min-h-[40px] sm:px-4 ${
                   tripType === opt.id
-                    ? "bg-[#0A192F] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-white text-manzo-navy shadow-card"
+                    : "text-slate-600 hover:text-slate-950"
                 }`}
               >
                 {opt.label}
@@ -714,8 +745,12 @@ export function FlightSearchWidget({
 
           {tripType !== "multi-city" ? (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
-              {/* Origin */}
-              <div className={tripType === "round-trip" ? "md:col-span-5" : "md:col-span-5 lg:col-span-3"}>
+              {/* Paired Origin + Destination boarding-card stack with seam-anchored Swap */}
+              <div
+                className={`relative grid grid-cols-1 gap-2 md:col-span-12 md:grid-cols-2 md:gap-2.5 ${
+                  tripType === "round-trip" ? "lg:col-span-5" : "lg:col-span-6"
+                }`}
+              >
                 <AirportInput
                   id="flight-from"
                   label="From"
@@ -727,22 +762,16 @@ export function FlightSearchWidget({
                     setFromLabel(l);
                   }}
                 />
-              </div>
 
-              {/* Swap button */}
-              <div className={`relative z-10 -my-2 flex justify-end pr-3 md:col-span-2 ${tripType === "round-trip" ? "" : "lg:col-span-1"} md:my-0 md:justify-center md:pb-1 md:pr-0`}>
                 <button
                   type="button"
                   onClick={handleSwap}
                   aria-label="Swap departure and arrival airports"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card transition hover:border-[#1A73E8] hover:text-manzo-blue-ink pressable"
+                  className="pressable absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-card ring-2 ring-white transition hover:border-manzo-blue hover:text-manzo-blue-ink md:left-1/2 md:right-auto md:top-[calc(50%+10px)] md:h-9 md:w-9 md:-translate-x-1/2 md:-translate-y-1/2"
                 >
                   <ArrowLeftRight className="h-4 w-4 rotate-90 md:rotate-0" />
                 </button>
-              </div>
 
-              {/* Destination */}
-              <div className={tripType === "round-trip" ? "md:col-span-5" : "md:col-span-5 lg:col-span-3"}>
                 <AirportInput
                   id="flight-to"
                   label="To"
@@ -773,8 +802,8 @@ export function FlightSearchWidget({
                 endId="flight-return"
                 className={
                   tripType === "round-trip"
-                    ? "grid grid-cols-2 gap-3 md:col-span-8"
-                    : "md:col-span-6 lg:col-span-2"
+                    ? "grid grid-cols-2 gap-2.5 md:col-span-7 lg:col-span-4"
+                    : "md:col-span-6 lg:col-span-3"
                 }
               />
 
@@ -782,7 +811,7 @@ export function FlightSearchWidget({
               <div
                 ref={travelerRef}
                 className={`relative ${
-                  tripType === "round-trip" ? "md:col-span-4" : "md:col-span-6 lg:col-span-3"
+                  tripType === "round-trip" ? "md:col-span-5 lg:col-span-3" : "md:col-span-6 lg:col-span-3"
                 }`}
               >
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -797,7 +826,7 @@ export function FlightSearchWidget({
                       setTravelerOpen((o) => !o);
                     }
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left text-sm font-semibold text-slate-900 transition hover:border-slate-300 md:min-h-[46px]"
+                  className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-left text-sm font-semibold text-slate-900 transition hover:border-slate-300"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <Users className="h-4 w-4 shrink-0 text-manzo-blue-ink" />
@@ -962,7 +991,7 @@ export function FlightSearchWidget({
             </p>
             <button
               type="submit"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1A73E8] px-7 py-3.5 text-sm font-bold text-white shadow-raised shadow-[#1A73E8]/25 transition hover:bg-[#1256B8] pressable sm:w-auto"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-manzo-blue px-7 py-3.5 text-sm font-bold text-white shadow-raised shadow-manzo-blue/25 transition hover:bg-manzo-blue-dark pressable sm:min-h-[48px] sm:w-auto"
             >
               <Search className="h-4 w-4" />
               Search Flights

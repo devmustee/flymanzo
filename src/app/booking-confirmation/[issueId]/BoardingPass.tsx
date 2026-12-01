@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, CheckCircle2, Copy, Plane, Share2 } from "lucide-react";
+import { Check, CheckCircle2, Copy, Plane, Printer, Share2 } from "lucide-react";
 import { formatShortDate as formatDayLabel } from "@/components/DateField";
 import { formatCurrency, formatDurationMinutes, formatTime } from "@/lib/flight-utils";
 import { loadConfirmation, type ConfirmationSnapshot } from "@/lib/confirmation";
@@ -248,20 +248,28 @@ export function BoardingPass({
         </div>
       </article>
 
-      <div className="mt-5 grid grid-cols-1 gap-2.5">
+      <div data-print-hidden className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <button
           type="button"
           onClick={share}
-          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#1A73E8]/30 bg-white px-5 text-sm font-bold text-manzo-blue-ink hover:bg-[#F3F7FF]"
+          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-manzo-blue/30 bg-white px-4 text-sm font-bold text-manzo-blue-ink hover:bg-manzo-tint-blue"
         >
           {shared === "copied" ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
           {canShare ? "Share trip details" : shared === "copied" ? "Trip details copied" : "Copy trip details"}
         </button>
-        <p className="text-center text-xs text-slate-500">
-          Your e-ticket is also sent to the passenger email. Keep this page or a screenshot handy.
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"
+        >
+          <Printer className="h-4 w-4 text-slate-600" />
+          Print / Save PDF
+        </button>
+        <p className="text-center text-xs text-slate-500 sm:col-span-2">
+          Your e-ticket is also sent to the passenger email. Keep this page or a PDF copy handy.
         </p>
       </div>
-      {footer}
+      <div data-print-hidden>{footer}</div>
     </div>
   );
 }

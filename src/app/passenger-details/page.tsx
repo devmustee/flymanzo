@@ -668,34 +668,36 @@ function PassengerDetailsContent() {
                       className="border-t border-slate-100 px-5 pb-6 pt-5 sm:px-6"
                     >
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <Field id={fieldId(idx, "gender")} label="Gender">
-                          <select
-                            id={fieldId(idx, "gender")}
-                            value={pax.gender}
-                            onChange={(e) => updatePassenger(idx, "gender", e.target.value)}
-                            className={inputClass(false)}
-                          >
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                          </select>
-                        </Field>
+                        <div className="grid grid-cols-2 gap-3 sm:contents">
+                          <Field id={fieldId(idx, "gender")} label="Gender">
+                            <select
+                              id={fieldId(idx, "gender")}
+                              value={pax.gender}
+                              onChange={(e) => updatePassenger(idx, "gender", e.target.value)}
+                              className={inputClass(false)}
+                            >
+                              <option value="Male">Male</option>
+                              <option value="Female">Female</option>
+                              <option value="Other">Other</option>
+                            </select>
+                          </Field>
 
-                        <Field id={fieldId(idx, "title")} label="Title">
-                          <select
-                            id={fieldId(idx, "title")}
-                            value={pax.title}
-                            onChange={(e) => updatePassenger(idx, "title", e.target.value)}
-                            className={inputClass(false)}
-                          >
-                            <option value="Mr">Mr</option>
-                            <option value="Mrs">Mrs</option>
-                            <option value="Ms">Ms</option>
-                            <option value="Miss">Miss</option>
-                            <option value="Master">Master</option>
-                            <option value="Dr">Dr</option>
-                          </select>
-                        </Field>
+                          <Field id={fieldId(idx, "title")} label="Title">
+                            <select
+                              id={fieldId(idx, "title")}
+                              value={pax.title}
+                              onChange={(e) => updatePassenger(idx, "title", e.target.value)}
+                              className={inputClass(false)}
+                            >
+                              <option value="Mr">Mr</option>
+                              <option value="Mrs">Mrs</option>
+                              <option value="Ms">Ms</option>
+                              <option value="Miss">Miss</option>
+                              <option value="Master">Master</option>
+                              <option value="Dr">Dr</option>
+                            </select>
+                          </Field>
+                        </div>
 
                         <Field id={fieldId(idx, "dateOfBirth")} label="Date of Birth">
                           <input
@@ -962,11 +964,11 @@ function PassengerDetailsContent() {
                 </div>
               )}
 
-              <div className="mt-6 flex justify-end">
+              <div className="mt-6 hidden lg:flex lg:justify-end">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="pressable inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A73E8] px-8 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-[#1256B8] disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
+                  className="pressable inline-flex items-center justify-center gap-2 rounded-xl bg-manzo-blue px-8 py-3.5 text-sm font-bold text-white shadow-raised transition hover:bg-manzo-blue-dark disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
                   {submitting ? (
                     <>
@@ -1011,20 +1013,20 @@ function PassengerDetailsContent() {
               <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <span>Base Airfare</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(baseFare, currency)}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Service &amp; Class Surcharge</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatCurrency(surcharge, currency)}
                   </span>
                 </div>
                 {selectedExtraIds.length > 0 && (
                   <div className="flex justify-between text-slate-600">
                     <span>Selected Add-ons ({selectedExtraIds.length})</span>
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-slate-900 tabular-nums">
                       {formatCurrency(extrasTotal, currency)}
                     </span>
                   </div>

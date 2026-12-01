@@ -1,10 +1,10 @@
-// Builds public/airports.min.json from public/IATA_airports.json.
+// Builds public/airports.min.json from scripts/IATA_airports.json.
 // Output: [[IATA, airportName, locationServed], ...] — only the fields the airport picker uses.
 // Runs automatically before `next build` (see the "prebuild" script in package.json).
 import { readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
-const SRC = new URL("../public/IATA_airports.json", import.meta.url);
+const SRC = new URL("./IATA_airports.json", import.meta.url);
 const OUT = new URL("../public/airports.min.json", import.meta.url);
 
 const clean = (s) =>

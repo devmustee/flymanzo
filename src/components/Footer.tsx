@@ -6,11 +6,14 @@ import { MANZO_CONTACT } from "@/lib/manzo-data";
 export function Footer() {
   return (
     <footer className="bg-[#070707] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-white/10 pb-10 sm:gap-10 sm:pb-12 lg:grid-cols-6">
           {/* Brand & Contact Column */}
-          <div className="lg:col-span-2">
-            <Link href="/" className="inline-block rounded-lg bg-white px-3 py-2">
+          <div className="col-span-2 lg:col-span-2">
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-xl bg-white/95 px-3 py-2 ring-1 ring-white/15 transition hover:bg-white"
+            >
               <ManzoNavLogo className="h-8 w-auto" />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#C5C5C5]">
@@ -176,7 +179,7 @@ export function Footer() {
         {/* Bottom Certification & Social Row */}
         <div className="flex flex-col items-start justify-between gap-6 pt-8 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
-            <div className="rounded-xl bg-white px-3 py-2">
+            <div className="shrink-0 rounded-xl bg-white/95 px-3 py-2 ring-1 ring-white/15">
               <IataLogo className="h-10 w-auto" />
             </div>
             <div>

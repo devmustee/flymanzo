@@ -52,39 +52,65 @@ function AirlineLogo({
   name: string;
   size: "sm" | "md";
 }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden border border-slate-100 bg-slate-50 p-1 ${
+      title={name}
+      className={`flex shrink-0 items-center justify-center overflow-hidden border border-slate-200/80 bg-slate-50 p-1 ${
         size === "sm" ? "h-8 w-8 rounded-lg" : "h-10 w-10 rounded-xl"
       }`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={getAirlineLogoUrl(code)}
-        alt=""
-        aria-hidden="true"
-        title={name}
-        loading="lazy"
-        className="h-full w-full object-contain"
-        onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
-        }}
-      />
+      {code && !imgFailed ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={getAirlineLogoUrl(code)}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="h-full w-full object-contain"
+          onError={() => setImgFailed(true)}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="font-mono text-[11px] font-extrabold tracking-tight text-manzo-blue-ink"
+        >
+          {code || "✈"}
+        </span>
+      )}
     </div>
   );
 }
 
-/** `08:00 LOS ──✈── 09:15 ABV` with duration above and stops below the line. */
+function getCalendarDayOffset(departIso?: string, arriveIso?: string): number {
+  const dep = departIso?.slice(0, 10);
+  const arr = arriveIso?.slice(0, 10);
+  if (!dep || !arr || !/^\d{4}-\d{2}-\d{2}$/.test(dep) || !/^\d{4}-\d{2}-\d{2}$/.test(arr)) {
+    return 0;
+  }
+  const diff = Math.round((Date.parse(`${arr}T00:00:00Z`) - Date.parse(`${dep}T00:00:00Z`)) / 86400000);
+  return diff > 0 ? diff : 0;
+}
+
+/** `08:00 LOS ──✈── 09:15 ABV` with duration above, stops + layovers below, and `+1d` overnight marker. */
 function Timeline({
   itinerary,
   dense,
+  legLabel,
 }: {
   itinerary: FlightItinerary;
   dense?: boolean;
+  legLabel?: string;
 }) {
   const firstSeg = itinerary.segments[0];
   const lastSeg = itinerary.segments[itinerary.segments.length - 1];
   const stops = getItineraryStops(itinerary);
+  const layoverCodes = itinerary.segments
+    .slice(0, -1)
+    .map((seg) => seg.arrival?.iataCode)
+    .filter(Boolean);
+  const dayOffset = getCalendarDayOffset(firstSeg?.departure?.at, lastSeg?.arrival?.at);
   const duration = formatDurationMinutes(
     parseDurationToMinutes(itinerary.duration),
   );
@@ -92,32 +118,53 @@ function Timeline({
     ? "text-base font-extrabold leading-tight text-slate-900 tabular-nums"
     : "text-lg font-extrabold text-slate-900 tabular-nums";
 
+  const stopText =
+    stops === 0
+      ? "Non-stop"
+      : layoverCodes.length > 0
+        ? `${stopsLabel(stops)} · ${layoverCodes.join(", ")}`
+        : stopsLabel(stops);
+
   return (
-    <div className="flex items-center gap-3">
-      <div className="text-left">
-        <p className={timeCls}>{formatTime(firstSeg?.departure?.at)}</p>
-        <p className="text-xs font-bold text-slate-500">
-          {firstSeg?.departure?.iataCode}
+    <div>
+      {legLabel && (
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          {legLabel}
         </p>
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col items-center">
-        <span className="text-xs font-semibold text-slate-500 tabular-nums">
-          {duration}
-        </span>
-        <div className="relative my-1 h-px w-full bg-slate-300">
-          <Plane className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5 text-manzo-blue-ink" />
+      )}
+      <div className="flex items-center gap-3">
+        <div className="text-left">
+          <p className={timeCls}>{formatTime(firstSeg?.departure?.at)}</p>
+          <p className="text-xs font-bold text-slate-500">
+            {firstSeg?.departure?.iataCode}
+          </p>
         </div>
-        <span
-          className={`text-xs font-bold ${stops === 0 ? "text-emerald-700" : "text-amber-700"}`}
-        >
-          {stopsLabel(stops)}
-        </span>
-      </div>
-      <div className="text-right">
-        <p className={timeCls}>{formatTime(lastSeg?.arrival?.at)}</p>
-        <p className="text-xs font-bold text-slate-500">
-          {lastSeg?.arrival?.iataCode}
-        </p>
+        <div className="flex min-w-0 flex-1 flex-col items-center">
+          <span className="text-xs font-semibold text-slate-500 tabular-nums">
+            {duration}
+          </span>
+          <div className="relative my-1 h-px w-full bg-slate-300">
+            <Plane className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 bg-white px-0.5 text-manzo-blue-ink" />
+          </div>
+          <span
+            className={`max-w-full truncate text-xs font-bold ${stops === 0 ? "text-emerald-700" : "text-amber-700"}`}
+          >
+            {stopText}
+          </span>
+        </div>
+        <div className="text-right">
+          <p className={timeCls}>
+            {formatTime(lastSeg?.arrival?.at)}
+            {dayOffset > 0 && (
+              <sup className="ml-0.5 text-[10px] font-extrabold text-amber-700">
+                +{dayOffset}d
+              </sup>
+            )}
+          </p>
+          <p className="text-xs font-bold text-slate-500">
+            {lastSeg?.arrival?.iataCode}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -266,9 +313,22 @@ export function OfferCard({
         </div>
 
         {/* Row 2: timeline per itinerary */}
-        <div className="mt-2.5 space-y-2">
+        <div className="mt-2.5 space-y-2.5">
           {offer.itineraries.map((it, idx) => (
-            <Timeline key={idx} itinerary={it} dense />
+            <Timeline
+              key={idx}
+              itinerary={it}
+              dense
+              legLabel={
+                offer.itineraries.length === 2
+                  ? idx === 0
+                    ? "Outbound"
+                    : "Return"
+                  : offer.itineraries.length > 2
+                    ? `Flight ${idx + 1}`
+                    : undefined
+              }
+            />
           ))}
         </div>
 
@@ -356,7 +416,7 @@ export function OfferCard({
               type="button"
               onClick={onSelect}
               aria-label={bookLabel}
-              className="pressable min-h-[44px] rounded-xl bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-[#1256B8]"
+              className="pressable min-h-[44px] rounded-xl bg-manzo-blue px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-manzo-blue-dark"
             >
               Book Now
             </button>

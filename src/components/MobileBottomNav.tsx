@@ -88,6 +88,7 @@ export function MobileBottomNav() {
   return (
     <>
       <nav
+        data-mobile-nav
         aria-label="Mobile quick navigation"
         aria-hidden={keyboardOpen}
         className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md pb-safe transition duration-150 md:hidden ${

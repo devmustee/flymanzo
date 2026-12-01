@@ -180,14 +180,18 @@ export function Header() {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const active =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              item.href === "/"
+                ? pathname === "/"
+                : item.href === "/flights"
+                  ? pathname.startsWith("/flights") || pathname.startsWith("/results")
+                  : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={`rounded-xl px-3 py-2 text-sm font-semibold transition ${
                   active
-                    ? "bg-[#F3F7FF] text-manzo-blue-ink"
+                    ? "bg-manzo-tint-blue text-manzo-blue-ink"
                     : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
                 }`}
               >
@@ -296,7 +300,10 @@ export function Header() {
               <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname.startsWith(item.href);
+                  const active =
+                    item.href === "/flights"
+                      ? pathname.startsWith("/flights") || pathname.startsWith("/results")
+                      : pathname.startsWith(item.href);
                   return (
                     <Link
                       key={item.href}
@@ -305,7 +312,7 @@ export function Header() {
                       aria-current={active ? "page" : undefined}
                       className={`relative flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                         active
-                          ? "bg-[#F3F7FF] text-manzo-blue-ink before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-[#1A73E8]"
+                          ? "bg-manzo-tint-blue text-manzo-blue-ink before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-manzo-blue"
                           : "text-slate-700 active:bg-slate-100"
                       }`}
                     >

@@ -349,10 +349,10 @@ function DateTrigger({ id, label, value, expanded, buttonRef, onClick }: DateTri
         aria-haspopup="dialog"
         aria-expanded={expanded}
         onClick={onClick}
-        className={`pressable flex min-h-[48px] w-full items-center rounded-xl border px-3 py-2.5 text-left transition md:min-h-[46px] ${
+        className={`pressable flex min-h-[48px] w-full items-center rounded-xl border px-3 py-2.5 text-left transition ${
           expanded
-            ? "border-[#1A73E8] bg-white ring-4 ring-[#1A73E8]/10"
-            : "border-slate-200 bg-slate-50/70 hover:border-slate-300"
+            ? "border-manzo-blue bg-white ring-4 ring-manzo-blue/10"
+            : "border-slate-200 bg-slate-50/80 hover:border-slate-300"
         }`}
       >
         <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-manzo-blue-ink" aria-hidden="true" />
@@ -624,7 +624,7 @@ export function DateField({
             <button
               type="button"
               onClick={() => close(false)}
-              className="pressable min-h-[48px] w-full rounded-xl bg-[#1A73E8] py-3 text-base font-bold text-white hover:bg-[#1557B0]"
+              className="pressable min-h-[48px] w-full rounded-xl bg-manzo-blue py-3 text-base font-bold text-white transition hover:bg-manzo-blue-dark"
             >
               Done
             </button>
